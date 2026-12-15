@@ -1,7 +1,7 @@
 ---
 title: Threat intelligence
 description: Match analyses against abuse.ch lists on your own computer, and optional online hash lookups.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 YEMU downloads lists of known-bad indicators from [abuse.ch](https://abuse.ch) and checks every analysis against them **on your computer**: nothing from an analysis is sent anywhere (unless you turn on the [online hash lookups](/docs/threat-intelligence/#online-hash-lookups-virustotal-malwarebazaar)). It matches the addresses the sample connected to, everything the fake internet saw (DNS names, HTTP URLs, TLS server names, the addresses it was asked for), and the sample's own SHA-256. A match is listed under **Why this verdict**, for example "The sample connected to 50.16.16.211:443, a known QakBot indicator (botnet C2) (Feodo Tracker, last seen 2026-03-12)", and adds to the score.

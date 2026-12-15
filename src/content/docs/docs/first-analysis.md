@@ -1,7 +1,7 @@
 ---
 title: Run your first analysis
 description: Try YEMU without a VM, detonate a harmless file in a real one, and read the report.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 You need [YEMU installed](/docs/install/) and, for a real run, [an analysis VM](/docs/prepare-a-vm/).
