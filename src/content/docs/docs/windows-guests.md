@@ -1,7 +1,7 @@
 ---
 title: Windows 11 guests
 description: Build and use a Windows 11 analysis VM, restart it mid-run, and see what Procmon and Sysmon record.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 ```bash

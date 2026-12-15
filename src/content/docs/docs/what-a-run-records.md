@@ -1,7 +1,7 @@
 ---
 title: What a run records
 description: Tracing, disk changes, capabilities, memory, network signatures, Sigma, configurations, screenshots and HTTPS.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 This page covers each source of evidence in a run: how it is collected, where it shows up in the report, and the setting that turns it off. How each finding counts towards the verdict is on the [Scoring](/docs/scoring/) page.

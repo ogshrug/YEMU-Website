@@ -1,7 +1,7 @@
 ---
 title: YEMU documentation
 description: What YEMU does, how a run works, and where to find everything in these docs.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 YEMU is a local malware analysis sandbox for Linux and Windows. It runs a sample inside a disposable QEMU virtual machine (KVM on Linux, Windows Hypervisor Platform on Windows), watches what it does, scans it with YARA, and gives it a 0–100 threat score and a verdict. It has a desktop app, the same on both platforms, and a command-line tool, `yemu`.

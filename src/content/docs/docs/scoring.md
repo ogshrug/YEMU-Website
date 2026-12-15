@@ -1,7 +1,7 @@
 ---
 title: Scoring
 description: Every finding YEMU scores, its points, the verdict thresholds and how the weights are calibrated.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 Every analysis gets a score from 0 to 100 and one of three verdicts:

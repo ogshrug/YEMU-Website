@@ -1,7 +1,7 @@
 ---
 title: Configuration
 description: Every section and key of YEMU's config.toml, with its default.
-matches: "0.9.61"
+matches: "0.9.62"
 tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 ---
 
@@ -78,6 +78,7 @@ The exits for [a run with the real internet](/docs/real-internet/). Setting them
 |---|---|---|
 | `tor_proxy` | `"socks5://127.0.0.1:9050"` | Your Tor's SOCKS address. Tor Browser listens on 9150 |
 | `proxy` | `""` | `socks5://host:port` or `http://host:port`. `direct` is refused |
+| `vpn` | `""` | The name of your VPN's network adapter, such as `"ProTUN"` for Proton VPN. Connections are tied to it |
 | `refuse_names` | a list | Names that get no answer: the guest system's own updates and telemetry |
 
 ## analysis

@@ -1,7 +1,7 @@
 ---
 title: Install YEMU
 description: Requirements, release packages and source installs of YEMU on Windows, Linux and WSL2.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 You need a CPU with VT-x or AMD-V enabled in firmware, and QEMU (or libvirt on Linux) to run real VMs. `yemu doctor` checks everything.

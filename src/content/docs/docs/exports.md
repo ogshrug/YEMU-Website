@@ -1,7 +1,7 @@
 ---
 title: Exports
 description: Export an analysis as HTML, PDF, JSON, STIX 2.1 or MISP.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 Export an analysis from the report page in the desktop app, or from the command line:

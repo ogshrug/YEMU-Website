@@ -1,7 +1,7 @@
 ---
 title: Prepare an analysis VM
 description: Build an isolated Linux or Windows 11 analysis VM with a clean-baseline snapshot.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 The pipeline needs a VM that has **qemu-guest-agent** running and a snapshot named **`clean-baseline`**.

@@ -1,7 +1,7 @@
 ---
 title: Command line
 description: The yemu command for analyses, reports, VMs, updates and maintenance, with its exit codes.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 `yemu` runs analyses, manages VMs and exports reports from a terminal, on Linux and Windows. Interactive sessions need the [desktop app](/docs/desktop-app/). `yemu <command> --help` lists every option.
@@ -17,7 +17,7 @@ yemu analyze slow.exe --wait 600                # let one sample run up to 10 mi
 yemu analyze invoice.exe --timezone Europe/Berlin --locale de-DE   # a German office PC for this run
 yemu analyze dropper.exe --reboot               # Windows: restart once and watch what starts at logon
 yemu analyze sample.exe --defender on --defender-scan on           # Windows: with Microsoft Defender active
-yemu analyze sample.exe --internet tor          # the real internet for this run, through your Tor
+yemu analyze sample.exe --internet tor          # the real internet for this run, through your Tor (or proxy, vpn)
 yemu analyze sample.zip --member payload.exe    # one file from a zip or 7z
 yemu analyze https://example.com/invoice        # fetch a URL and run what it delivers
 ```

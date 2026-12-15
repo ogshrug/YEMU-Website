@@ -1,7 +1,7 @@
 ---
 title: Analyze a URL
 description: Fetch a URL, follow its redirects and downloads, and run what it delivers.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 Give `yemu analyze` a URL instead of a file (`yemu analyze https://...`), or paste one under the drop zone on the **Analyze** page and press **Fetch**. YEMU downloads it **from this computer**, through `[url].proxy` when you set one, so use a proxy or VPN when the site shouldn't see your address. Then:

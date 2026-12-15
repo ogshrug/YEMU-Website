@@ -1,7 +1,7 @@
 ---
 title: Anti-evasion
 description: How YEMU makes common sandbox checks harder to pass, and what a sample can still see.
-matches: "0.9.61"
+matches: "0.9.62"
 ---
 
 Some malware checks whether it's in a sandbox and does nothing if it is. YEMU makes the common checks harder to pass:
