@@ -109,3 +109,29 @@ mobile-starlight-toc .display-current {
 :root[data-theme='dark'] .for-dark {
   display: inline;
 }
+
+/* "On this page" is as wide as its longest line, and the rest of the width goes to the page */
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    flex: none;
+    width: max-content;
+    max-width: 17rem;
+  }
+  .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    height: calc(100vh - var(--sl-nav-height));
+    padding-top: 0;
+  }
+  .right-sidebar-panel .sl-container {
+    width: auto;
+    max-width: none;
+  }
+  :root[data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
