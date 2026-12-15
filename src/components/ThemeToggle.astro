@@ -1,11 +1,19 @@
 ---
-// Switches between light and dark. Shares its stored choice with Starlight's ThemeProvider.
+// Switches between light and dark: a moon in the light theme, a sun in the dark one. Shares its stored choice with
+// Starlight's ThemeProvider.
 ---
 
-<button type="button" class="theme-toggle" aria-label="Switch between light and dark theme" hidden>
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-    <circle cx="12" cy="12" r="8.5"></circle>
-    <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path>
+<button type="button" class="theme-toggle" aria-label="Switch between light and dark mode" hidden>
+  <svg class="moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z" fill="currentColor"></path>
+  </svg>
+  <svg class="sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.6" fill="currentColor"></circle>
+    <path
+      d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"></path>
   </svg>
 </button>
 
@@ -27,10 +35,12 @@
 <style>
   .theme-toggle {
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
     width: 44px;
     height: 44px;
+    margin-inline: -11px; /* the icon lines up with its neighbours; the area around it is for fingers */
     padding: 0;
     border: 0;
     background: transparent;
@@ -42,5 +52,15 @@
   }
   .theme-toggle:focus-visible {
     outline: 3px solid currentColor;
+  }
+  .moon {
+    display: block;
+  }
+  .sun,
+  :global([data-theme='dark']) .moon {
+    display: none;
+  }
+  :global([data-theme='dark']) .sun {
+    display: block;
   }
 </style>

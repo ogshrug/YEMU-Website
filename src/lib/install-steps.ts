@@ -9,7 +9,7 @@ export const platforms = [
   {
     id: 'windows',
     label: 'Windows',
-    note: 'Install QEMU and run the installer. It installs for your user without admin, and lets you turn off each download YEMU would make. Turn on Windows Hypervisor Platform for speed.',
+    note: 'Install QEMU, then run the installer. It doesn’t need admin. Turn on Windows Hypervisor Platform, or the VM will be slow.',
     code: `winget install SoftwareFreedomConservancy.QEMU
 # run ${asset('windowsInstaller')?.name ?? `YEMU-${version}-windows-x64-setup.exe`}, then in a new terminal:
 yemu doctor
@@ -21,7 +21,7 @@ yemu analyze invoice.exe --vm win11-clean`,
   {
     id: 'linux',
     label: 'Linux',
-    note: 'Install QEMU, unpack the bundle and install it for your user. It works with both the qemu and libvirt backends.',
+    note: 'Install QEMU, then unpack YEMU and run its install script. If you already use libvirt, that works too.',
     code: `sudo apt install qemu-system-x86 qemu-utils
 tar xzf ${asset('linuxBundle')?.name ?? `YEMU-${version}-linux-x86_64.tar.gz`}
 ./install.sh
@@ -34,7 +34,7 @@ yemu analyze sample.bin --pcap`,
   {
     id: 'pip',
     label: 'pip',
-    note: "Install the release wheel into your own environment, with Python 3.10 or newer. YEMU isn't on PyPI. [gui] adds the desktop app. You need QEMU here too.",
+    note: "You need Python 3.10 or newer, and QEMU. YEMU isn't on PyPI, so pip gets it from GitHub. [gui] adds the desktop app.",
     code: `pip install "yemu[gui] @ ${asset('wheel')?.url ?? `${RELEASES_URL}/download/v${version}/yemu-${version}-py3-none-any.whl`}"
 yemu doctor
 yemu vm create ubuntu-clean
