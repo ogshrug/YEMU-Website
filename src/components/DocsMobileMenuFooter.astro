@@ -1,0 +1,24 @@
+---
+import { REPO_URL } from '../lib/yemu';
+import { navLinks } from './nav';
+
+const links = [...navLinks, { label: 'Download', href: '/download/' }, { label: 'GitHub', href: REPO_URL }];
+---
+
+<nav class="site-links" aria-label="Site">
+  {links.map(({ label, href }) => <a href={href}>{label}</a>)}
+</nav>
+
+<style>
+  .site-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    border-top: 1px solid var(--border);
+    padding: 12px 0 24px;
+  }
+  .site-links a {
+    padding: 8px 0;
+    color: var(--text);
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+// Three blocks, one under the other. With JavaScript they become tabs.
+import { platforms } from '../lib/install-steps';
+---
+
+<install-tabs class="tabs">
+  <div class="list" aria-label="Platform">
+    {
+      platforms.map(({ id, label }, index) => (
+        <button type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={String(index === 0)} tabindex={index === 0 ? 0 : -1}>
+          {label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    platforms.map(({ id, label, note, code, link, cta }, index) => (
+      <div class:list={['panel', { first: index === 0 }]} id={`panel-${id}`}>
+        <h3>{label}</h3>
+        <p>{note}</p>
+        <pre class="codeblock" tabindex="0" role="region" aria-label={`${label} commands`}><code>{code}</code></pre>
+        <a href={link}>{cta}</a>
+      </div>
+    ))
+  }
+</install-tabs>
+
+<script>
+  class InstallTabs extends HTMLElement {
+    connectedCallback() {
+      const list = this.querySelector('.list')!;
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!);
+      list.setAttribute('role', 'tablist');
+
+      const select = (index: number, focus = false) => {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+        if (focus) tabs[index].focus();
+      };
+      panels.forEach((panel, i) => {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tabs[i].id);
+      });
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(i));
+        tab.addEventListener('keydown', (event) => {
+          const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+          if (to === undefined) return;
+          event.preventDefault();
+          select((to + tabs.length) % tabs.length, true);
+        });
+      });
+      const linux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+      select(linux ? 1 : 0);
+      this.classList.add('ready');
+    }
+  }
+  customElements.define('install-tabs', InstallTabs);
+</script>
+
+<style>
+  .tabs {
+    display: block;
+  }
+  .list {
+    display: none;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+  button {
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  button[aria-selected='true'] {
+    background: var(--amber);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panel + .panel {
+    margin-top: 40px;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel > a {
+    align-self: flex-start;
+    font-weight: 700;
+  }
+
+  /* with JavaScript: tabs, from the first paint */
+  :global(.js) .list {
+    display: flex;
+  }
+  :global(.js) h3 {
+    display: none;
+  }
+  :global(.js) .tabs:not(.ready) .panel:not(.first) {
+    display: none;
+  }
+  :global(.js) .panel + .panel {
+    margin-top: 0;
+  }
+</style>

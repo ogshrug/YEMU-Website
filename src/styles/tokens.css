@@ -1,0 +1,62 @@
+/* Hazard amber (amber-alert in YEMU's brand kit), ink and white. Amber is only ever a fill with ink on it in the light
+   theme: it can't be read as text on white. --accent is for text, --accent-fill for fills. */
+:root {
+  --ink: #121212;
+  --paper: #ffffff;
+  --amber: #ffb020;
+  --amber-deep: #f09a00;
+  --font-sans: 'Overpass Variable', Overpass, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --accent-fill: var(--amber);
+  --accent-fill-hover: var(--amber-deep);
+  --on-accent: var(--ink);
+
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f3f3f3;
+  --border: #cbcbcb;
+  --text: #121212;
+  --muted: #4d4d4d;
+  --accent: #7a4a00;
+  --ok: #1f6b24;
+  --warn: #7a4a00;
+  --code-bg: #ececec;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface: #1d1d1d;
+  --border: #3d3d3d;
+  --text: #f4f4f4;
+  --muted: #bcbcbc;
+  --accent: #ffb020;
+  --ok: #6fcf75;
+  --warn: #ffb020;
+  --code-bg: #2a2a2a;
+}
+
+/* Without JavaScript the homepage has no data-theme, so it follows the system setting. Same values as above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #121212;
+    --surface: #1d1d1d;
+    --border: #3d3d3d;
+    --text: #f4f4f4;
+    --muted: #bcbcbc;
+    --accent: #ffb020;
+    --ok: #6fcf75;
+    --warn: #ffb020;
+    --code-bg: #2a2a2a;
+  }
+}
+
+/* no ligatures: "--" and "-<" have to look like what is typed */
+pre,
+code,
+kbd,
+samp,
+.expressive-code pre > code {
+  font-variant-ligatures: none;
+}

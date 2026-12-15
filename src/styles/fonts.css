@@ -1,0 +1,4 @@
+/* Self-hosted from the fontsource packages; browsers only fetch the character ranges a page uses.
+   Overpass is drawn after American road signs. JetBrains Mono is for code and YEMU's output only. */
+@import '@fontsource-variable/overpass/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';

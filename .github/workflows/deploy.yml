@@ -1,0 +1,61 @@
+name: build and deploy
+
+# Builds and checks the site on every pull request, and publishes it to GitHub Pages from main.
+# Settings > Pages: source "GitHub Actions", custom domain yemu.armaanguha.com.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out YEMU, which the docs, changelog and screenshots are read from
+        uses: actions/checkout@v7
+        with:
+          repository: ogshrug/YEMU
+          path: .yemu-repo
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24  # a current LTS; package.json says what the pinned Astro needs at least
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # only raises the release API's rate limit
+      - name: Links, anchors and third-party requests
+        run: npm run check:links
+      - name: Accessibility (axe, in the runner's Chrome)
+        run: npm run check:a11y
+      - name: Upload the site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

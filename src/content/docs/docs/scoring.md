@@ -1,0 +1,57 @@
+---
+title: Scoring
+description: Every finding YEMU scores, its points, the verdict thresholds and how the weights are calibrated.
+matches: "0.9.61"
+---
+
+Every analysis gets a score from 0 to 100 and one of three verdicts:
+
+| Score | Verdict |
+|---|---|
+| Under 30 | **clean** |
+| 30 to 69 | **suspicious** |
+| 70 or more | **malicious** |
+
+A `clean` verdict means nothing was observed, not that the file is safe. See [Evasion in the threat model](/security/#residual-risks-what-the-analyst-must-manage).
+
+## What is scored
+
+Only activity from the sample's own process tree (eBPF or strace on Linux, Process Monitor on Windows) is scored. Background traffic from the guest OS shows up in the PCAP as IOCs, but it doesn't count.
+
+| Finding | Points |
+|---|---|
+| YARA matches (static or in memory; each rule counts once) | Up to +80, times the square of the surest rule's `score` meta (0–100): a rule rated 90 gives +65, one rated 30 gives +7. Unrated rules count as 75 (+45). YEMU's loose built-in heuristics are rated 10–75, and their matches in memory aren't scored. +10 more if over 3 rules rated 50 or higher matched |
+| Connection to a public IP address | +15 |
+| Suspicious behaviour: reading sensitive files (`/etc/shadow`, SSH keys, browser logins, ...); running downloaders, interpreters or system tools (`curl`, `wget`, `nc`, `python`, `bitsadmin`, `rundll32`, ...; each tool once); spawning a shell; deleting files the sample didn't make | +5 each, max +20 |
+| Persistence: cron, systemd units, init scripts, shell profiles, `ld.so.preload`, `authorized_keys`, Run keys, the Startup folder, scheduled tasks, services | +20 |
+| Behaviour chain: a combination benign software rarely shows. Downloaded a file and ran it; dropped and ran a hidden file; deleted itself; downloaded then set up autostart; hid a file and set up autostart; piped a download into a shell; wiped shell history; collected data into a hidden file and uploaded it; ran a script straight from a URL (`regsvr32 /i:http`, `mshta http`) | +45 each |
+| Strong chain: decisive on its own. Gave a network connection a shell (reverse shell); read credentials or browser data, then connected out; planted an SSH key; deleted many user files; replaced files with encrypted copies; ran under a kernel thread's name (`[kworker/0:2]`) | +60 each |
+| [Threat intelligence](/docs/threat-intelligence/): the sample contacted an IP, domain or URL on an abuse.ch list | +60 |
+| Threat intelligence: the sample's own SHA-256 is on an abuse.ch list | +70 |
+| A hash hit, but the sample is validly signed (Windows guests check its Authenticode signature before it runs). Campaigns ship real tools alongside their payload (ClickFix and PuTTY), so the hit is reported but not scored as malware | +15 instead |
+| Static signal in the file itself: an ELF without section headers, a UPX-packed ELF, a PE entry point outside every section, or imports for writing into and running code in another process | +15 each, max +30 |
+| [Memory forensics](/docs/what-a-run-records/#memory-forensics-volatility): the sample's processes hold code in memory that no file backs (injected or unpacked; on Windows only a whole PE file counts, since .NET's JIT does the rest) | +35 |
+| Memory forensics: a process hidden from the kernel's process list, or a system call that points outside the kernel (a rootkit) | +60 |
+| [Malware configuration](/docs/what-a-run-records/#malware-configurations): a known family's configuration (C2 addresses, keys) decoded and checked in the sample, a dropped file or a memory dump | +70 |
+
+URLs and IP addresses written in the sample's file are looked up in the threat-intelligence lists too, so a listed C2 address counts even when the sample never got to contact it. The report's **Static** tab shows the file's type, architecture, entropy, sections, imports, packer, appended data, signature block and embedded indicators.
+
+## What is never scored
+
+Some activity is never scored: work done by `apt` and `dpkg` on the sample's behalf (their hooks start services), `sudo` checking a password, the guest's own DNS, and tidying files the sample made itself.
+
+## Weights and thresholds
+
+The score is capped at 100. You can change every weight and threshold in the `[scoring]` section of the config file. Each analysis stores the weights it was scored with and the list of reasons. The report's **Why this verdict** section shows that list.
+
+## Calibration
+
+The default weights are tuned against a corpus of real traces in `tests/corpus`: 57 analyses from the real VMs. It covers real installers (Zoom, Firefox, Git, 7-Zip, Notepad++, PuTTY, Sysinternals, rustup, Docker, nvm, uv, Deno, Debian packages, ...), benign scripts, and imitations of common malware techniques (droppers, miners, reverse shells, stealers, ransomware, wipers, loaders, masquerading, Run keys, Startup scripts). The imitations' sources are in `tests/corpus/samples`. A test checks that every case still gets its expected verdict.
+
+```bash
+yemu calibrate export 42 --expect clean --name my-installer   # add an analysis to a corpus
+yemu calibrate run                     # score a corpus (default: <data>/corpus) with your [scoring] weights
+yemu calibrate run tests/corpus --search   # try weight sets and show the ones with the fewest wrong verdicts
+```
+
+When a YEMU update changes the default weights, weights you left at the old defaults move to the new ones. Weights you changed are kept (`[scoring].weights_version` records this).

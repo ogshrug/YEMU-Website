@@ -1,0 +1,98 @@
+---
+import Search from 'virtual:starlight/components/Search';
+import logo from '../assets/yemu/logo-ink.svg?url';
+import { REPO_URL } from '../lib/yemu';
+import { navLinks } from './nav';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<div class="bar">
+  <a class="logo" href="/"><img src={logo} alt="YEMU home" width="83" height="34" /></a>
+  <nav class="links" aria-label="Site">
+    {navLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
+  </nav>
+  <div class="search"><Search /></div>
+  <a class="extra" href={REPO_URL}>GitHub</a>
+  <ThemeToggle />
+  <a class="extra download" href="/download/">Download</a>
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 100%;
+    font-size: 17px;
+  }
+  .logo {
+    display: flex;
+    flex: none;
+  }
+  .links {
+    display: none;
+    gap: 20px;
+  }
+  .search {
+    display: flex;
+    justify-content: flex-end;
+    flex: 1;
+  }
+  .links a,
+  .extra {
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .links a:hover,
+  .extra:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .bar :global(:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .extra {
+    display: none;
+  }
+  .extra.download {
+    font-weight: 700;
+  }
+  @media (max-width: 49.99rem) {
+    .bar {
+      gap: 4px;
+    }
+  }
+  @media (min-width: 50rem) {
+    .extra {
+      display: inline-flex;
+    }
+  }
+  @media (min-width: 72rem) {
+    .links {
+      display: flex;
+    }
+  }
+
+  /* the header is amber in both themes, so its search button can't use the theme's colours */
+  .search :global(button[data-open-modal]) {
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: transparent;
+  }
+  .search :global(button[data-open-modal]:hover) {
+    background: var(--amber-deep);
+  }
+  @media (max-width: 49.99rem) {
+    .search :global(button[data-open-modal]) {
+      width: 44px;
+      height: 44px;
+      border-color: transparent;
+      background: transparent;
+      justify-content: center;
+    }
+  }
+</style>

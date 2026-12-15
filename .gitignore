@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# the YEMU repo the build reads from (npm run fetch-yemu)
+.yemu-repo/
+
+# written by scripts/sync-yemu.mjs on every build
+src/generated/
+src/assets/yemu/
+src/content/docs/changelog.md
+src/content/docs/roadmap.md
+src/content/docs/security.md
+public/licenses/
+
+# editors, logs, local settings
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+.DS_Store

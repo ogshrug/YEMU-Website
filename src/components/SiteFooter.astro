@@ -1,0 +1,56 @@
+---
+import ink from '../assets/yemu/logo-ink.svg?url';
+import sand from '../assets/yemu/logo-sand.svg?url';
+import Credit from './Credit.astro';
+import { footerLinks } from './nav';
+---
+
+<footer>
+  <div class="inner">
+    <div class="about">
+      <img class="for-light" src={ink} alt="YEMU" width="73" height="30" />
+      <img class="for-dark" src={sand} alt="YEMU" width="73" height="30" />
+      <p>Free and open source, under the Apache 2.0 license.</p>
+      <Credit />
+    </div>
+    <nav aria-label="Footer">
+      {footerLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 24px;
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: space-between;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .about p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--muted);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 12px 20px;
+    font-size: 17px;
+  }
+  nav a {
+    padding: 4px 0;
+  }
+</style>

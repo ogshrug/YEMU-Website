@@ -1,0 +1,37 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import Credit from './Credit.astro';
+---
+
+<Default />
+<div class="credit"><Credit /></div>
+
+<script>
+  // Tables that scroll sideways get keyboard focus, and scrolling code blocks get distinct names.
+  const tables = document.querySelectorAll<HTMLTableElement>('.sl-markdown-content table');
+  const updateTables = () => {
+    for (const table of tables) {
+      if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+      else table.removeAttribute('tabindex');
+    }
+  };
+  updateTables();
+  window.addEventListener('resize', updateTables);
+
+  document.querySelectorAll('.expressive-code pre').forEach((pre, index) => {
+    const name = () => {
+      if (pre.getAttribute('role') === 'region') pre.setAttribute('aria-label', `Code block ${index + 1}`);
+      else pre.removeAttribute('aria-label');
+    };
+    name();
+    new MutationObserver(name).observe(pre, { attributeFilter: ['role'] });
+  });
+</script>
+
+<style>
+  .credit {
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+    padding-top: 1rem;
+  }
+</style>

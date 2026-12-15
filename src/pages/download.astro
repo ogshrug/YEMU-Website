@@ -1,0 +1,157 @@
+---
+import InstallTabs from '../components/InstallTabs.astro';
+import SafetyWarning from '../components/SafetyWarning.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { megabytes, release, RELEASES_URL, REPO_URL } from '../lib/yemu';
+
+const packages = [
+  ['windowsInstaller', 'Windows installer', 'Start-menu and desktop shortcuts, and an optional yemu entry on PATH. Installs for your user, without admin.'],
+  ['windowsZip', 'Windows portable', 'Unzip it, then run yemu-gui.exe or yemu.exe.'],
+  ['linuxBundle', 'Linux bundle', 'Unpack it, then run ./install.sh, or sudo ./install.sh --system for every user.'],
+  ['wheel', 'Python wheel', 'For pip install into your own environment, with Python 3.10 or newer.'],
+] as const;
+const files = release ? packages.flatMap(([key, title, text]) => (release.assets[key] ? [{ title, text, asset: release.assets[key] }] : [])) : [];
+const sums = release?.assets.checksums;
+const signature = release?.assets.signature;
+---
+
+<SiteLayout
+  title={release ? `Download YEMU ${release.version}` : 'Download YEMU'}
+  description="Download YEMU for Windows or Linux: the installer, the portable zip, the Linux bundle or the Python wheel."
+>
+  <section class="section">
+    <div class="wrap stack">
+      <div class="intro">
+        <h1>{release ? `Download YEMU ${release.version}` : 'Download YEMU'}</h1>
+        {
+          release ? (
+            <p class="lead">
+              The latest release, from <time datetime={release.date}>{release.date}</time>.{' '}
+              See <a href={`/changelog/#v${release.version}`}>what changed</a> or the
+              <a href={release.url}>release page on GitHub</a>.
+            </p>
+          ) : (
+            <p class="lead">
+              The current version and its files are on <a href={RELEASES_URL}>GitHub Releases</a>.
+            </p>
+          )
+        }
+      </div>
+      <SafetyWarning />
+      {
+        files.length > 0 ? (
+          <ul class="files">
+            {files.map(({ title, text, asset }) => (
+              <li>
+                <div>
+                  <h2>{title}</h2>
+                  <p>{text}</p>
+                </div>
+                <a class="button" href={asset.url} aria-label={`Download the ${title}`}>
+                  Download
+                </a>
+                <p class="name">
+                  {asset.name} ({megabytes(asset.size)})
+                </p>
+                {asset.sha256 && <p class="name">SHA-256 {asset.sha256}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            <a class="button" href={RELEASES_URL}>
+              Open GitHub Releases
+            </a>
+          </p>
+        )
+      }
+      <div class="block">
+        <h2>Set it up</h2>
+        <InstallTabs />
+        <p><a href="/docs/install/">The full install guide</a>, with WSL2 and installing from source.</p>
+      </div>
+      <div class="block">
+        <h2>What you need</h2>
+        <ul>
+          <li>A CPU with VT-x or AMD-V turned on in firmware.</li>
+          <li>Linux (Ubuntu 22.04 or newer, Debian 12 or newer) with KVM, or Windows 10 or 11 with Windows Hypervisor Platform. WSL2 works with nested virtualization.</li>
+          <li>QEMU, or libvirt on Linux. YEMU doesn’t bundle either.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h2>Check what you downloaded</h2>
+        <p>
+          Each release lists the checksum of every file in
+          {sums ? <a href={sums.url}><code>SHA256SUMS.txt</code></a> : <code>SHA256SUMS.txt</code>}, signed with
+          YEMU’s Ed25519 release key
+          ({signature ? <a href={signature.url}><code>SHA256SUMS.txt.sig</code></a> : <code>SHA256SUMS.txt.sig</code>}).
+          The app’s own updater checks both before it accepts an update.
+        </p>
+        <p>
+          The Windows files aren’t code-signed yet, so SmartScreen may warn the first time you run them. The
+          <a href={`${REPO_URL}/blob/main/docs/code-signing.md`}>code signing notes</a> say where that stands.
+        </p>
+      </div>
+      <p><a href={RELEASES_URL}>Older releases</a> are on GitHub. Only the latest release gets security fixes.</p>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .lead {
+    margin-top: 16px;
+  }
+  .files {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .files li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 32px;
+    align-items: center;
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+  }
+  .files h2 {
+    font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+  .files .name {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 46em;
+  }
+  .block h2 {
+    font-size: 32px;
+  }
+  .block ul {
+    margin: 0;
+    padding-inline-start: 20px;
+  }
+  .block li + li {
+    margin-top: 6px;
+  }
+  @media (max-width: 560px) {
+    .files li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .files .button {
+      justify-self: start;
+    }
+  }
+</style>

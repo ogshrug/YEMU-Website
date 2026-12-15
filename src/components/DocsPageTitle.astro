@@ -1,0 +1,49 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { yemu, REPO_URL } from '../lib/yemu';
+import SafetyWarning from './SafetyWarning.astro';
+
+const { entry, id } = Astro.locals.starlightRoute;
+const { matches, pulledFrom, warning } = entry.data;
+const isDocs = id === 'docs' || id.startsWith('docs/');
+---
+
+<Default />
+
+{
+  matches && (
+    <p class="version">
+      This page matches YEMU {matches}.
+      {matches !== yemu.version && (
+        <Fragment>
+          YEMU is now at {yemu.version}; see the <a href={`/changelog/#v${yemu.version}`}>changelog</a> for what
+          changed since.
+        </Fragment>
+      )}
+    </p>
+  )
+}
+{
+  pulledFrom && (
+    <p class="version">
+      Built from {pulledFrom} in the YEMU repo, at YEMU {yemu.version}
+      {yemu.commit && (
+        <Fragment>
+          (commit <a href={`${REPO_URL}/commit/${yemu.commit}`}>{yemu.commit.slice(0, 7)}</a>)
+        </Fragment>
+      )}
+    </p>
+  )
+}
+{(isDocs || warning) && <SafetyWarning />}
+
+<style>
+  .version {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .version a {
+    color: var(--accent);
+  }
+</style>

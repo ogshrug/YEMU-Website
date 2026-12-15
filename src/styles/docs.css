@@ -1,0 +1,102 @@
+/* Maps the brand tokens onto Starlight's theme variables and adjusts a few of its styles. */
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
+  --sl-color-accent-low: var(--surface);
+  --sl-color-accent: var(--accent-fill);
+  --sl-color-accent-high: var(--accent);
+  --sl-color-text: var(--text);
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--on-accent);
+  --sl-color-bg: var(--bg);
+  --sl-color-bg-nav: var(--amber);
+  --sl-color-bg-sidebar: var(--bg);
+  --sl-color-bg-inline-code: var(--code-bg);
+  --sl-color-bg-accent: var(--accent-fill);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-shade: var(--border);
+  --sl-color-white: var(--text);
+  --sl-color-gray-1: var(--text);
+  --sl-color-gray-2: var(--text);
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: var(--muted);
+  --sl-color-gray-5: var(--border);
+  --sl-color-gray-6: var(--surface);
+  --sl-color-black: var(--bg);
+  --sl-content-width: 48rem;
+  --sl-text-h1: clamp(2rem, 5vw, 2.5rem);
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.3125rem;
+  --sl-text-h4: 1.125rem;
+  --sl-line-height: 1.65;
+}
+:root[data-theme='light'] {
+  --sl-color-gray-7: var(--surface);
+}
+
+.page > .header {
+  border-bottom: 0;
+  color: var(--ink);
+}
+
+.sl-markdown-content :is(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.sl-markdown-content h2:not(:first-child) {
+  margin-top: 2.5rem;
+}
+/* long code in table cells may break, so wide tables scroll less often on a phone */
+.sl-markdown-content td code {
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content table {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.sl-markdown-content th {
+  text-align: start;
+}
+.sl-markdown-content th,
+.sl-markdown-content td {
+  min-width: 8rem;
+}
+.sl-markdown-content img {
+  border: 1px solid var(--border);
+}
+
+/* changelog anchors (#v0.9.57) sit just above their heading */
+.release-anchor {
+  display: block;
+  scroll-margin-top: 0;
+}
+
+.state {
+  display: inline-block;
+  margin-inline-end: 0.25rem;
+  font-weight: 700;
+}
+.state-done {
+  color: var(--ok);
+}
+.state-open {
+  color: var(--warn);
+}
+
+/* the current page in the sidebar: the same fill in both themes */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:is(:hover, :focus) {
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+/* the shortcut still works and is announced; its keys in the button would not match the button's name */
+button[data-open-modal] > kbd {
+  display: none !important;
+}
+/* the "On this page" bar on phones sits on the amber header in both themes */
+mobile-starlight-toc .display-current {
+  color: var(--ink);
+}
