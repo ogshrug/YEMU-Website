@@ -21,6 +21,13 @@
   --ok: #1f6b24;
   --warn: #7a4a00;
   --code-bg: #ececec;
+
+  /* the header and the top of the homepage */
+  --top: var(--amber);
+  --top-text: var(--ink);
+  --top-mark: var(--ink);
+  --top-button: var(--ink);
+  --top-button-text: var(--paper);
 }
 
 :root[data-theme='dark'] {
@@ -34,6 +41,12 @@
   --ok: #6fcf75;
   --warn: #ffb020;
   --code-bg: #2a2a2a;
+
+  --top: var(--ink);
+  --top-text: var(--paper);
+  --top-mark: var(--amber);
+  --top-button: var(--amber);
+  --top-button-text: var(--ink);
 }
 
 /* Without JavaScript the homepage has no data-theme, so it follows the system setting. Same values as above. */
@@ -49,6 +62,11 @@
     --ok: #6fcf75;
     --warn: #ffb020;
     --code-bg: #2a2a2a;
+    --top: var(--ink);
+    --top-text: var(--paper);
+    --top-mark: var(--amber);
+    --top-button: var(--amber);
+    --top-button-text: var(--ink);
   }
 }
 

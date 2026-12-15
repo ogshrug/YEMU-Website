@@ -18,7 +18,7 @@ export default defineConfig({
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://yemu.armaanguha.com/og.png' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'YEMU: run suspicious files in a throwaway VM' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'YEMU: see what a suspicious file does' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://yemu.armaanguha.com/og.png' } },
       ],
       editLink: { baseUrl: `${SITE_REPO}/edit/main/` },

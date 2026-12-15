@@ -18,7 +18,7 @@ await page.setContent(`<!doctype html><style>
   svg { height: 190px; width: auto; align-self: flex-start; margin-left: -14px; }
   h1 { margin: 0 0 22px; font-size: 76px; line-height: 1.02; letter-spacing: -0.025em; font-weight: 800; }
   p { margin: 0; font-size: 30px; }
-</style>${logo}<div><h1>Run suspicious files in a throwaway VM.</h1><p>yemu.armaanguha.com</p></div>`);
+</style>${logo}<div><h1>See what a suspicious file does.</h1><p>yemu.armaanguha.com</p></div>`);
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: join(siteRoot, 'public/og.png') });
 await browser.close();

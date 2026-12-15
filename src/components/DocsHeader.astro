@@ -1,29 +1,34 @@
 ---
 import Search from 'virtual:starlight/components/Search';
-import logo from '../assets/yemu/logo-ink.svg?url';
+import ink from '../assets/yemu/logo-ink.svg?url';
+import sand from '../assets/yemu/logo-sand.svg?url';
 import { REPO_URL } from '../lib/yemu';
 import { navLinks } from './nav';
 import ThemeToggle from './ThemeToggle.astro';
 ---
 
 <div class="bar">
-  <a class="logo" href="/"><img src={logo} alt="YEMU home" width="83" height="34" /></a>
+  <a class="logo" href="/" aria-label="YEMU home">
+    <img class="for-light" src={ink} alt="" width="83" height="34" />
+    <img class="for-dark" src={sand} alt="" width="83" height="34" />
+  </a>
   <nav class="links" aria-label="Site">
     {navLinks.map(({ label, href }) => <a href={href}>{label}</a>)}
   </nav>
   <div class="search"><Search /></div>
   <a class="extra" href={REPO_URL}>GitHub</a>
-  <ThemeToggle />
   <a class="extra download" href="/download/">Download</a>
+  <ThemeToggle />
 </div>
 
 <style>
   .bar {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 24px;
     height: 100%;
     font-size: 17px;
+    line-height: 24px;
   }
   .logo {
     display: flex;
@@ -31,7 +36,7 @@ import ThemeToggle from './ThemeToggle.astro';
   }
   .links {
     display: none;
-    gap: 20px;
+    gap: 24px;
   }
   .search {
     display: flex;
@@ -40,7 +45,7 @@ import ThemeToggle from './ThemeToggle.astro';
   }
   .links a,
   .extra {
-    color: var(--ink);
+    color: inherit;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -51,7 +56,7 @@ import ThemeToggle from './ThemeToggle.astro';
     text-underline-offset: 4px;
   }
   .bar :global(:focus-visible) {
-    outline: 3px solid var(--ink);
+    outline: 3px solid currentColor;
     outline-offset: 2px;
   }
   .extra {
@@ -62,7 +67,7 @@ import ThemeToggle from './ThemeToggle.astro';
   }
   @media (max-width: 49.99rem) {
     .bar {
-      gap: 4px;
+      gap: 12px;
     }
   }
   @media (min-width: 50rem) {
@@ -76,15 +81,15 @@ import ThemeToggle from './ThemeToggle.astro';
     }
   }
 
-  /* the header is amber in both themes, so its search button can't use the theme's colours */
+  /* the search button takes the header's colours */
   .search :global(button[data-open-modal]) {
-    color: var(--ink);
-    border: 2px solid var(--ink);
+    color: inherit;
+    border: 2px solid currentColor;
     border-radius: 4px;
     background: transparent;
   }
   .search :global(button[data-open-modal]:hover) {
-    background: var(--amber-deep);
+    text-decoration: underline;
   }
   @media (max-width: 49.99rem) {
     .search :global(button[data-open-modal]) {

@@ -5,10 +5,10 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { megabytes, release, RELEASES_URL, REPO_URL } from '../lib/yemu';
 
 const packages = [
-  ['windowsInstaller', 'Windows installer', 'Start-menu and desktop shortcuts, and an optional yemu entry on PATH. Installs for your user, without admin.'],
-  ['windowsZip', 'Windows portable', 'Unzip it, then run yemu-gui.exe or yemu.exe.'],
-  ['linuxBundle', 'Linux bundle', 'Unpack it, then run ./install.sh, or sudo ./install.sh --system for every user.'],
-  ['wheel', 'Python wheel', 'For pip install into your own environment, with Python 3.10 or newer.'],
+  ['windowsInstaller', 'Windows installer', 'The easiest way. It adds shortcuts and doesn’t need admin.'],
+  ['windowsZip', 'Windows portable', 'Nothing to install. Unzip it and run yemu-gui.exe.'],
+  ['linuxBundle', 'Linux bundle', 'Unpack it and run ./install.sh. Add --system (with sudo) to install it for everyone.'],
+  ['wheel', 'Python wheel', 'For pip, with Python 3.10 or newer.'],
 ] as const;
 const files = release ? packages.flatMap(([key, title, text]) => (release.assets[key] ? [{ title, text, asset: release.assets[key] }] : [])) : [];
 const sums = release?.assets.checksums;
@@ -26,8 +26,7 @@ const signature = release?.assets.signature;
         {
           release ? (
             <p class="lead">
-              The latest release, from <time datetime={release.date}>{release.date}</time>.{' '}
-              See <a href={`/changelog/#v${release.version}`}>what changed</a> or the
+              Released <time datetime={release.date}>{release.date}</time>. See <a href={`/changelog/#v${release.version}`}>what changed</a> or the
               <a href={release.url}>release page on GitHub</a>.
             </p>
           ) : (
@@ -68,14 +67,14 @@ const signature = release?.assets.signature;
       <div class="block">
         <h2>Set it up</h2>
         <InstallTabs />
-        <p><a href="/docs/install/">The full install guide</a>, with WSL2 and installing from source.</p>
+        <p>Using WSL2, or building from source? See the <a href="/docs/install/">install guide</a>.</p>
       </div>
       <div class="block">
         <h2>What you need</h2>
         <ul>
-          <li>A CPU with VT-x or AMD-V turned on in firmware.</li>
-          <li>Linux (Ubuntu 22.04 or newer, Debian 12 or newer) with KVM, or Windows 10 or 11 with Windows Hypervisor Platform. WSL2 works with nested virtualization.</li>
-          <li>QEMU, or libvirt on Linux. YEMU doesn’t bundle either.</li>
+          <li>A CPU with virtualization (VT-x or AMD-V) turned on in the BIOS.</li>
+          <li>Windows 10 or 11, Ubuntu 22.04 or newer, or Debian 12 or newer. WSL2 works too.</li>
+          <li>QEMU, which you install yourself. On Linux, libvirt works too.</li>
         </ul>
       </div>
       <div class="block">
