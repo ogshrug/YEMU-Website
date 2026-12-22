@@ -1,10 +1,10 @@
 ---
 title: Prepare an analysis VM
 description: Build an isolated Linux or Windows 11 analysis VM with a clean-baseline snapshot.
-matches: "0.9.74"
+matches: "0.9.75"
 ---
 
-The pipeline needs a VM that has **qemu-guest-agent** running and a snapshot named **`clean-baseline`**.
+Samples run in a VM that YEMU puts back to a clean snapshot before each run. YEMU can build that VM for you. If you make your own, it needs **qemu-guest-agent** running and a snapshot called **`clean-baseline`**.
 
 ## Create one automatically (recommended)
 
@@ -16,7 +16,7 @@ yemu vm furnish ubuntu-clean              # presets and a lived-in look for a VM
 yemu vm catalog                           # the base distros
 ```
 
-YEMU builds one VM per Linux family, from the most popular distro in each, and Windows 11 (see [Windows 11 guests](/docs/windows-guests/)). Ubuntu stays the default:
+You can pick from these. Windows has [its own page](/docs/windows-guests/).
 
 | `--distro` | Distro | Family | Installs samples of type |
 |---|---|---|---|
@@ -26,29 +26,39 @@ YEMU builds one VM per Linux family, from the most popular distro in each, and W
 | `opensuse` | openSUSE Tumbleweed | SUSE | (ELF and scripts) |
 | `windows` | Windows 11 Enterprise 26H2 (90-day evaluation) | Windows | `.exe`, `.dll`, `.msi`, Office files, scripts, shortcuts, emails |
 
-Every one gets an XFCE desktop that logs in by itself as `analyst`, so interactive sessions show a real desktop and a package's programs start in that session during an analysis. `--no-desktop` leaves it out, which makes the VM faster to build and boot.
+They all come with an XFCE desktop that signs in as `analyst`, so programs with windows can open them. `--no-desktop` leaves it out, and the VM builds and boots faster.
 
-The desktop app's **Create VM** button runs the same flow:
+In the app, **Create VM** does the same as `yemu vm create`:
 
-1. Downloads the distro's cloud image. It's cached, so the next VM reuses it.
-2. Builds a cloud-init seed. It creates the `analyst` account with no `sudo` (samples run as it; its random password is set later through the guest agent, so the seed holds none), turns off SSH password login, and installs `qemu-guest-agent`, `strace`, `bpftrace`, `tcpdump`, `yara` and the desktop. The guest logs the install to `/var/log/yemu-provision.log`, and YEMU stops with the failing step if one fails.
-3. Boots the VM on a **NAT** network so the guest can install its tools (`yemu-provision` on libvirt, user-mode NAT on qemu).
-4. Moves the VM onto the **isolated** analysis network: `malware-analysis` with no `<forward>` on libvirt, or `restrict=on` on qemu. Then it checks that the VM can no longer reach the internet.
-5. Installs the [software presets](/docs/prepare-a-vm/#lived-in-guests) and makes the guest look used, still on the NAT network.
-6. Waits for the desktop to start, takes the `clean-baseline` snapshot, removes the first-boot disc and prints the `analyst` password. Interactive sessions set a fresh password each time.
+1. Downloads the distro's cloud image. The next VM reuses it.
+2. Creates the `analyst` account, which samples run as. It has no `sudo`, and you can't log in to it over SSH with a password.
+3. Boots the VM with internet access to install `qemu-guest-agent`, `strace`, `bpftrace`, `tcpdump`, `yara` and the desktop. If a step fails, YEMU stops and tells you which. The guest's own log is `/var/log/yemu-provision.log`.
+4. Installs the software presets and makes the VM [look used](/docs/prepare-a-vm/#lived-in-guests).
+5. Moves the VM to the isolated network and checks that it can't reach the internet any more. That's `malware-analysis` on libvirt and `restrict=on` on QEMU.
+6. Takes the `clean-baseline` snapshot and prints the `analyst` password. Interactive sessions set a new password each time.
 
 ### Lived-in guests
 
-Malware often checks whether a person uses the machine before it does anything: an empty Documents folder, no recent files, no browser history, a computer called `ubuntu-clean` or an account named after a sandbox all give a fresh VM away. So every new VM is furnished before its snapshot is taken:
+Malware often looks for signs that a person uses the computer. An empty Documents folder, no browser history or a PC called `ubuntu-clean` can be enough to give a VM away. So YEMU makes each new VM look used before it takes the snapshot.
 
-- **An owner**: a made-up person and company, the same for the same VM name. Windows records them as the account's full name and the registered owner and organization, and the PC is renamed `DESKTOP-XXXXXXX` (Setup names it after the account, `ANALYST-...`); Linux guests get them as the account's full name and a hostname like `maria-thinkpad` instead of the VM's name.
-- **Documents with a history**: spreadsheets, letters, meeting notes, invoices and a boarding pass in Documents, Downloads and the desktop, dated over the last months, and in the recent-files list (Windows' Recent folder, Linux's `recently-used.xbel`).
-- **Browser history**: the guest's browser visits a handful of popular sites while the VM still has internet (Edge on Windows, Firefox on Linux). Like the provisioning downloads, those visits come from your computer's address. YEMU picks sites that don't redirect to a page for your location, so the history doesn't reveal where you are.
-- **Software presets** (`--presets`, `[vm].presets`, or the **Software** row in Create VM): `browser` (Firefox), `pdf` (SumatraPDF on Windows, Atril on Linux), `archive` (7-Zip) and `office` (LibreOffice, which also opens Word and Excel files, so document lures open; Microsoft Office needs your own licence). The first three are the default. Linux guests get them from their distro's signed packages. Windows guests get the publishers' installers, each pinned by SHA-256 (checked weekly, like the other guest tools). `--presets none` installs none.
+It gets a made-up owner and company, which stay the same for the same VM name. Linux guests get a hostname like `maria-thinkpad`, and Windows guests one like `DESKTOP-XXXXXXX`. Documents, Downloads and the desktop fill up with spreadsheets, letters, invoices and a boarding pass, dated over the last few months and listed in recent files.
 
-`--plain` (or unticking **Make it look used**) skips the owner, documents and history. `yemu vm furnish <name>` does all of this for a VM you already have: it starts the VM from its snapshot on the NAT network, furnishes it, moves it back onto the isolated network, checks it's isolated and takes the snapshot again.
+The guest's browser also visits a few popular sites while the VM still has internet. Those visits come from your address, like the downloads do. YEMU picks sites that don't redirect to a page for your country, so the history doesn't show where you are.
 
-Each run can also give the guest a time zone and locale (`yemu analyze --timezone Europe/Berlin --locale de-DE`, or `[analysis].guest_timezone` and `guest_locale`), for samples that only act in some countries. On Windows, the locale sets the analyst's formats and adds that keyboard language. On Linux, it sets the sample's `LANG`.
+Common programs are installed as presets. Choose them with `--presets`, `[vm].presets` or the **Software** row in Create VM:
+
+| Preset | Installs | On by default |
+|---|---|---|
+| `browser` | Firefox | Yes |
+| `pdf` | SumatraPDF on Windows, Atril on Linux | Yes |
+| `archive` | 7-Zip | Yes |
+| `office` | LibreOffice, which also opens Word and Excel files. Microsoft Office needs your own licence | No |
+
+Linux guests get them from their distro's signed packages. Windows guests get the publishers' installers, and each one has to match a known SHA-256. `--presets none` installs nothing.
+
+If you don't want the owner, documents and history, use `--plain` or untick **Make it look used**. To give a VM you already have the full treatment, run `yemu vm furnish <name>`. It goes online for that, then back to the isolated network, where YEMU checks it and takes the snapshot again.
+
+Some samples only act in certain countries. You can set the time zone and language for one run with `yemu analyze --timezone Europe/Berlin --locale de-DE`, or for every run with `[analysis].guest_timezone` and `guest_locale`. On Windows this also adds the keyboard language. On Linux it sets the sample's `LANG`.
 
 ## Build one by hand (libvirt)
 

@@ -1,10 +1,10 @@
 ---
 title: Install YEMU
 description: Requirements, release packages and source installs of YEMU on Windows, Linux and WSL2.
-matches: "0.9.74"
+matches: "0.9.75"
 ---
 
-You need a CPU with VT-x or AMD-V enabled in firmware, and QEMU (or libvirt on Linux) to run real VMs. `yemu doctor` checks everything.
+To run real VMs you need QEMU (or libvirt on Linux) and a processor with VT-x or AMD-V turned on in the BIOS. Once YEMU is installed, `yemu doctor` tells you if anything's missing.
 
 ## Platform support
 
@@ -14,15 +14,15 @@ You need a CPU with VT-x or AMD-V enabled in firmware, and QEMU (or libvirt on L
 | Windows 10/11 | Yes | Yes: `qemu` backend with WHPX acceleration | Yes |
 | Windows through WSL2 | Yes | Yes (needs nested virtualization for KVM speed) | Yes, through WSLg |
 
-YEMU has three VM backends. `[vm].backend = "auto"` (the default) picks the first one that works:
+YEMU can run VMs in three ways, called backends. By default it uses the first one that works, and `[vm].backend` lets you choose:
 
 | Backend | Hosts | How it works |
 |---|---|---|
-| `libvirt` | Linux | libvirt/QEMU-KVM domains, the guest agent through libvirt, isolated libvirt networks, and live memory snapshots. Needs libvirt installed (`scripts/setup_linux.sh` sets it up); the Linux bundle and source installs both support it |
-| `qemu` | Windows, Linux | Runs `qemu-system-x86_64` directly and talks to the guest agent over a local socket. Uses WHPX, KVM or TCG acceleration. Uses QEMU user-mode networking (`restrict=on` for analysis). Snapshots are qcow2 snapshots; on KVM they keep the running guest's memory too, so a run starts it in seconds instead of booting it (`[qemu].memory_snapshots`). WHPX can't save a running guest, so on Windows hosts every run boots |
-| `mock` | any | Canned responses, so you can explore the UI and CLI without a hypervisor |
+| `libvirt` | Linux | Uses libvirt with KVM, isolated networks and live memory snapshots. You need libvirt installed, which `scripts/setup_linux.sh` does for you |
+| `qemu` | Windows, Linux | Runs QEMU directly, with WHPX, KVM or TCG. On KVM a snapshot also keeps the running guest's memory, so a run starts in seconds. WHPX can't do that, so on Windows the VM boots for every run |
+| `mock` | any | Made-up results, so you can look around without a VM |
 
-Guests can be Linux (traced with eBPF, or strace where the guest has no bpftrace) or Windows 11 (traced with Process Monitor). See [Prepare an analysis VM](/docs/prepare-a-vm/).
+The VM itself can be Linux or Windows 11. See [Prepare an analysis VM](/docs/prepare-a-vm/).
 
 ## From a release (no Python needed)
 
@@ -30,10 +30,10 @@ Download the latest version from the [download page](/download/) or from [GitHub
 
 | Package | Contents |
 |---|---|
-| `YEMU-<version>-windows-x64-setup.exe` | Windows installer: Start-menu and desktop shortcuts, and an optional `yemu` entry on PATH. It installs per user by default, so it doesn't need admin. It shows what YEMU downloads ([Privacy](/security/#privacy)) and lets you turn each download off. |
+| `YEMU-<version>-windows-x64-setup.exe` | Windows installer. It adds shortcuts, can put `yemu` on your PATH, and doesn't need admin. It also shows [what YEMU downloads](/security/#privacy) and lets you turn each one off. |
 | `YEMU-<version>-windows-x64.zip` | Portable Windows build. Unzip it, then run `yemu-gui.exe` or `yemu.exe`. |
-| `YEMU-<version>-linux-x86_64.tar.gz` | Linux bundle. Unpack it, then run `./install.sh` (for your user) or `sudo ./install.sh --system`; `--uninstall` removes it again (your data and settings stay). It supports both the `qemu` and `libvirt` backends; for libvirt it uses the system's libvirt, so install that first (`scripts/setup_linux.sh`). |
-| `yemu-<version>-py3-none-any.whl` | For `pip install` into your own environment. Add `[gui]` for the desktop app. YEMU isn't on PyPI, so install from the wheel (see below). |
+| `YEMU-<version>-linux-x86_64.tar.gz` | Linux bundle. Unpack it and run `./install.sh` for yourself, or `sudo ./install.sh --system` for everyone. `--uninstall` removes it and keeps your data. To use libvirt, install that first. |
+| `yemu-<version>-py3-none-any.whl` | For pip. Add `[gui]` for the desktop app. YEMU isn't on PyPI, so you install this file (see below). |
 
 ### With pip
 
@@ -48,11 +48,11 @@ The [download page](/download/) has the full command for the latest release.
 
 ### Check the download
 
-Each release lists `SHA256SUMS.txt`. The Windows files aren't code-signed yet, so SmartScreen may warn on first run; see [Code signing](https://github.com/ogshrug/YEMU/blob/main/docs/code-signing.md).
+Every release has a `SHA256SUMS.txt` to compare your download with. The Windows files aren't code-signed yet, so SmartScreen may warn you the first time. See [Code signing](https://github.com/ogshrug/YEMU/blob/main/docs/code-signing.md).
 
 ### Install QEMU
 
-YEMU doesn't bundle QEMU. On Windows, install it with winget and turn on **Windows Hypervisor Platform** for hardware acceleration:
+QEMU doesn't come with YEMU. On Windows, install it with winget and turn on **Windows Hypervisor Platform**, or the VM will be slow:
 
 ```powershell
 winget install SoftwareFreedomConservancy.QEMU
@@ -108,7 +108,7 @@ bash scripts/setup_linux.sh               # libvirt + desktop app + CLI
 bash scripts/setup_linux.sh --qemu-only   # lighter: standalone QEMU backend + CLI
 ```
 
-The script installs the apt packages, including the Qt runtime libraries, and adds you to the `libvirt` and `kvm` groups (log out and back in afterwards). It then creates `.venv` with system site-packages, which gives it the distro's libvirt bindings, and runs `pip install -e ".[linux,gui,dev]"`.
+The script installs the packages YEMU needs, adds you to the `libvirt` and `kvm` groups, and installs YEMU in `.venv`. Log out and back in afterwards, so the groups take effect.
 
 Inside **WSL2**, the script also:
 
@@ -118,4 +118,5 @@ Inside **WSL2**, the script also:
   [wsl2]
   nestedVirtualization=true
   ```
-- Inside WSL2, WSLg shows the Linux build of the desktop app. On Windows you can also just run the native app.
+
+WSLg shows the desktop app in a window. You can also run the Windows version instead.

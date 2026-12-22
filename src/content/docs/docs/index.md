@@ -1,18 +1,18 @@
 ---
 title: YEMU documentation
 description: What YEMU does, how a run works, and where to find everything in these docs.
-matches: "0.9.74"
+matches: "0.9.75"
 ---
 
-YEMU is a local malware analysis sandbox for Linux and Windows. It runs a sample inside a disposable QEMU virtual machine (KVM on Linux, Windows Hypervisor Platform on Windows), watches what it does, scans it with YARA, and gives it a 0–100 threat score and a verdict. It has a desktop app, the same on both platforms, and a command-line tool, `yemu`.
+YEMU runs a suspicious file in a virtual machine on your own computer and writes down what the file does. You get a report, a score from 0 to 100 and a verdict. It works on Linux and Windows, as a desktop app or from the command line with `yemu`.
 
 ## Start here
 
-1. [Install YEMU](/docs/install/) and QEMU, and check the host with `yemu doctor`.
-2. [Prepare an analysis VM](/docs/prepare-a-vm/) with `yemu vm create`.
+1. [Install YEMU](/docs/install/) and QEMU, then run `yemu doctor` to check your computer.
+2. [Build an analysis VM](/docs/prepare-a-vm/) with `yemu vm create`.
 3. [Run your first analysis](/docs/first-analysis/).
 
-Before you analyze real malware, read [Safety and privacy](/security/), and the threat model on the same page.
+Read [Safety and privacy](/security/) before you open real malware.
 
 ## How a run works
 
@@ -36,7 +36,7 @@ Before you analyze real malware, read [Safety and privacy](/security/), and the 
                                      (export: HTML, STIX 2.1, MISP)
 ```
 
-A sample never runs on a dirty VM: if the snapshot revert, the boot, the guest agent or the injection fails, the analysis is marked `failed` before anything executes. The VM is always powered off at the end, even after a crash.
+Every run starts from the clean snapshot. If YEMU can't go back to it, or the VM doesn't boot or answer, the run is marked `failed` and the sample is never started. The VM is switched off at the end, even if something crashed along the way.
 
 ## Find your way around
 
@@ -53,4 +53,4 @@ A sample never runs on a dirty VM: if the snapshot revert, the boot, the guest a
 
 ## License
 
-YEMU is licensed under the [Apache License 2.0](https://github.com/ogshrug/YEMU/blob/main/LICENSE). Its source, issues and releases are on [GitHub](https://github.com/ogshrug/YEMU).
+YEMU is under the [Apache License 2.0](https://github.com/ogshrug/YEMU/blob/main/LICENSE). The source, issues and releases are on [GitHub](https://github.com/ogshrug/YEMU).

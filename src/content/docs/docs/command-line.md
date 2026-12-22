@@ -1,10 +1,10 @@
 ---
 title: Command line
 description: The yemu command for analyses, reports, VMs, updates and maintenance, with its exit codes.
-matches: "0.9.74"
+matches: "0.9.75"
 ---
 
-`yemu` runs analyses, manages VMs and exports reports from a terminal, on Linux and Windows. Interactive sessions need the [desktop app](/docs/desktop-app/). `yemu <command> --help` lists every option.
+Everything except [interactive sessions](/docs/interactive-sessions/) works from a terminal, on Linux and Windows. `yemu <command> --help` lists every option.
 
 ## Analyze
 
@@ -22,7 +22,7 @@ yemu analyze sample.zip --member payload.exe    # one file from a zip or 7z
 yemu analyze https://example.com/invoice        # fetch a URL and run what it delivers
 ```
 
-See [Archives](/docs/archives/), [Analyze a URL](/docs/urls/), [Real internet for one run](/docs/real-internet/) and [Windows 11 guests](/docs/windows-guests/) for the options that belong to them.
+More about these: [Archives](/docs/archives/), [Analyze a URL](/docs/urls/), [Real internet for one run](/docs/real-internet/) and [Windows 11 guests](/docs/windows-guests/).
 
 ### Exit codes
 
@@ -86,6 +86,10 @@ See [Calibration](/docs/scoring/#calibration) and [Detection benchmark](/docs/sc
 
 ## Parallel analyses
 
-One VM can run more than one analysis at a time on the QEMU backend. The first run uses the VM itself, as before. While it's busy, a second run (from `yemu analyze --jobs N`, another `yemu analyze` or the desktop app) gets a throwaway clone, `<vm>.clone<n>`: a qcow2 overlay on a read-only export of the `clean-baseline` snapshot, on the restricted network, with its own ports and folder. It's deleted when the run ends. `[analysis].parallel` (1 to 16) caps how many runs of one VM go at once; `--jobs` raises it for that command.
+On the QEMU backend, one VM can run several analyses at the same time. The first run uses the VM itself. If you start another while it's busy, YEMU makes a temporary copy called `<vm>.clone<n>` and deletes it when the run ends. The copy is on the isolated network too.
 
-The snapshot is exported once, the first time a clone needs it (about as big as the VM's disk), and again only after the snapshot is retaken. Each clone needs the VM's RAM. Clones don't show in `yemu vm list`, and deleting a VM deletes any a killed run left behind. libvirt runs one analysis per VM at a time.
+`[analysis].parallel` (1 to 16) sets how many runs of one VM can go at once, and `--jobs` raises it for one command. Each copy needs as much RAM as the VM.
+
+The first copy takes extra disk space, about as much as the VM's disk, because YEMU exports the snapshot once. It does that again only when you retake the snapshot. Copies don't show in `yemu vm list`, and deleting a VM deletes any that were left behind.
+
+libvirt runs one analysis per VM at a time.

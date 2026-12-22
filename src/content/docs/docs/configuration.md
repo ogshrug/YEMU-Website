@@ -1,11 +1,11 @@
 ---
 title: Configuration
 description: Every section and key of YEMU's config.toml, with its default.
-matches: "0.9.74"
+matches: "0.9.75"
 tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 ---
 
-YEMU works without a config file. To change something, use the desktop app's **Settings** page, or edit `config.toml`:
+YEMU works without a config file. To change something, use the app's **Settings** page or edit `config.toml`:
 
 ```bash
 yemu config --init    # writes a commented config.toml with the defaults
@@ -13,9 +13,9 @@ yemu config           # shows the effective settings
 yemu paths            # shows where the file is
 ```
 
-If `config.toml` can't be parsed, or a value has the wrong type or an unknown choice (for example `timeout = "900"` or `backend = "qemuu"`), YEMU stops with a `Config error:` naming the file and the key instead of running on defaults. `yemu paths` and `yemu config --init --force` still work, so you can find or reset the file.
+If there's a mistake in the file, such as `timeout = "900"` or `backend = "qemuu"`, YEMU stops and tells you which key is wrong. `yemu paths` and `yemu config --init --force` still work then, so you can find the file or reset it.
 
-A few keys weaken the isolation or change what samples can reach. Read [Safety](/security/#safety) before changing `allow_internet`, `relay_proxy`, `isolate_parsers` or `run_as_root`.
+Some keys make YEMU less safe. Read [Safety](/security/#safety) before you change `allow_internet`, `relay_proxy`, `isolate_parsers` or `run_as_root`.
 
 ## vm
 
@@ -115,7 +115,9 @@ The exits for [a run with the real internet](/docs/real-internet/). Setting them
 
 ### Opening files with your own program
 
-**Open files with** in Settings (or `[[analysis.openers]]` in the config) picks the program that opens a file type in the guest. In an automatic run it takes the place of running the sample (Linux) or of its usual program (Windows: `cmd` for `.bat`, `wscript` for `.js`, and so on). Each row has the type (`.pdf`), the guest (`linux` or `windows`), the program and its arguments, where `{file}` is the sample's path, quoted by YEMU (left out, it goes at the end). The longest matching type wins (`.tar.gz` before `.gz`).
+You can choose which program opens a file type in the guest, under **Open files with** in Settings or in the config. In a normal run, that program is used in place of running the sample (Linux) or of the usual program (Windows).
+
+Each entry has the file type, the guest (`linux` or `windows`), the program and its arguments. `{file}` stands for the sample's path, and goes at the end if you leave it out. If two types fit, the longer one wins, so `.tar.gz` comes before `.gz`.
 
 ```toml
 [[analysis.openers]]
@@ -125,7 +127,7 @@ program = "evince"
 args = "{file}"
 ```
 
-The program runs as the sample would: as the unprivileged `analyst`, under the tracer, and on Windows inside the sample's process tree (its command line names the sample), so what it does is scored.
+The program runs as `analyst` and counts as part of the sample, so what it does is scored.
 
 ## scoring
 
