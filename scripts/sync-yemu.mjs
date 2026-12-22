@@ -123,11 +123,11 @@ write(
   'src/content/docs/roadmap.md',
   frontmatter({
     title: 'Roadmap',
-    description: 'Planned work on YEMU: what is done and what is still open.',
+    description: 'What we’re planning for YEMU, and what’s done.',
     editUrl: editUrl('ROADMAP.md'),
     pulledFrom: 'ROADMAP.md',
   }) +
-    `**${done} of ${roadmapItems.length} items are done.** Still open:\n\n` +
+    `**${done} of ${roadmapItems.length} are done.** Still open:\n\n` +
     `${open.map((title) => `- ${title}`).join('\n')}\n\n${roadmap}`,
 );
 
@@ -163,7 +163,7 @@ write(
   frontmatter({
     title: 'Safety and privacy',
     description:
-      'How to run YEMU safely, what it connects to and how to turn that off, its threat model, and how to report a vulnerability.',
+      'How to run YEMU safely, what it connects to, which risks are left, and how to report a problem.',
     editUrl: editUrl('docs/threat-model.md'),
     pulledFrom: 'README.md, docs/threat-model.md and SECURITY.md',
     warning: true,

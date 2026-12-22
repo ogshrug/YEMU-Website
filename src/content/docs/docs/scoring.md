@@ -20,21 +20,21 @@ Only the sample and what it started are scored. The guest's own background traff
 
 | Finding | Points |
 |---|---|
-| YARA matches (static or in memory; each rule counts once) | Up to +80, times the square of the surest rule's `score` meta (0–100): a rule rated 90 gives +65, one rated 30 gives +7. Unrated rules count as 75 (+45). YEMU's loose built-in heuristics are rated 10–75, and their matches in memory aren't scored. +10 more if over 3 rules rated 50 or higher matched |
-| Connection to a public IP address | +15 |
-| Suspicious behaviour: reading sensitive files (`/etc/shadow`, SSH keys, browser logins, ...); running downloaders, interpreters or system tools (`curl`, `wget`, `nc`, `python`, `bitsadmin`, `rundll32`, ...; each tool once); spawning a shell; deleting files the sample didn't make | +5 each, max +20 |
-| Persistence: cron, systemd units, init scripts, shell profiles, `ld.so.preload`, `authorized_keys`, Run keys, the Startup folder, scheduled tasks, services | +20 |
-| Behaviour chain: a combination benign software rarely shows. Downloaded a file and ran it; dropped and ran a hidden file; deleted itself; downloaded then set up autostart; hid a file and set up autostart; piped a download into a shell; wiped shell history; collected data into a hidden file and uploaded it; ran a script straight from a URL (`regsvr32 /i:http`, `mshta http`) | +45 each |
-| Strong chain: decisive on its own. Gave a network connection a shell (reverse shell); read credentials or browser data, then connected out; planted an SSH key; deleted many user files; replaced files with encrypted copies; ran under a kernel thread's name (`[kworker/0:2]`) | +60 each |
-| [Threat intelligence](/docs/threat-intelligence/): the sample contacted an IP, domain or URL on an abuse.ch list | +60 |
-| Threat intelligence: the sample's own SHA-256 is on an abuse.ch list | +70 |
-| A hash hit, but the sample is validly signed (Windows guests check its Authenticode signature before it runs). Campaigns ship real tools alongside their payload (ClickFix and PuTTY), so the hit is reported but not scored as malware | +15 instead |
-| Static signal in the file itself: an ELF without section headers, a UPX-packed ELF, a PE entry point outside every section, or imports for writing into and running code in another process | +15 each, max +30 |
-| [Memory forensics](/docs/what-a-run-records/#memory-forensics-volatility): the sample's processes hold code in memory that no file backs (injected or unpacked; on Windows only a whole PE file counts, since .NET's JIT does the rest) | +35 |
-| Memory forensics: a process hidden from the kernel's process list, or a system call that points outside the kernel (a rootkit) | +60 |
-| [Malware configuration](/docs/what-a-run-records/#malware-configurations): a known family's configuration (C2 addresses, keys) decoded and checked in the sample, a dropped file or a memory dump | +70 |
-| [Sigma](/docs/what-a-run-records/#sigma-rules): a rule rated high or critical matched the sample's events (once, however many match) | +30 |
-| [Suricata](/docs/what-a-run-records/#network-signatures-suricata): an alert of severity 1, outside ET Open's `INFO`, `POLICY` and `HUNTING` rules (once) | +15 |
+| A YARA rule matched, in the file or in memory | Up to +80. It depends on how sure the best rule is (its `score`, 0 to 100): a rule rated 90 gives +65 and one rated 30 gives +7. Rules without a rating count as 75, which gives +45. You get +10 more if over 3 rules rated 50 or higher matched. YEMU's own loose rules are rated 10 to 75 and don't count when they match in memory |
+| It connected to a public IP address | +15 |
+| It did something suspicious: read sensitive files (`/etc/shadow`, SSH keys, browser logins), used a downloader, interpreter or system tool (`curl`, `wget`, `nc`, `python`, `bitsadmin`, `rundll32` and others, once per tool), opened a shell, or deleted files it didn't make | +5 each, max +20 |
+| It set itself to start again: cron, systemd, init scripts, shell profiles, `ld.so.preload`, `authorized_keys`, Run keys, the Startup folder, scheduled tasks or services | +20 |
+| It did two things that normal programs rarely combine: downloaded a file and ran it, dropped a hidden file and ran it, downloaded or hid a file and set up autostart, piped a download into a shell, or collected data in a hidden file and uploaded it. Deleting itself, wiping the shell history and running a script straight from a URL (`regsvr32 /i:http`, `mshta http`) count here too | +45 each |
+| It did something that's enough on its own: opened a reverse shell, read credentials or browser data and then connected out, planted an SSH key, deleted many of the user's files, replaced files with encrypted copies, or ran under a kernel thread's name (`[kworker/0:2]`) | +60 each |
+| It contacted an address on an abuse.ch list ([Threat intelligence](/docs/threat-intelligence/)) | +60 |
+| Its SHA-256 is on an abuse.ch list | +70 |
+| Its SHA-256 is on a list, but the file is validly signed (checked on Windows guests). Criminals sometimes ship real tools like PuTTY next to their malware, so this alone doesn't make it malware | +15 instead |
+| The file itself looks odd: an ELF without section headers or packed with UPX, a PE that starts outside its sections, or imports for running code in another process | +15 each, max +30 |
+| It has injected or unpacked code in memory ([Memory forensics](/docs/what-a-run-records/#memory-forensics-volatility)). On Windows only a whole PE file counts, because .NET and others keep such memory too | +35 |
+| Memory forensics found a hidden process or a hooked system call, which means a rootkit | +60 |
+| The settings of a known malware family were decoded from the sample, a dropped file or a memory dump ([Malware configurations](/docs/what-a-run-records/#malware-configurations)) | +70 |
+| A [Sigma](/docs/what-a-run-records/#sigma-rules) rule rated high or critical matched | +30, once |
+| [Suricata](/docs/what-a-run-records/#network-signatures-suricata) raised an alert of severity 1, not counting ET Open's `INFO`, `POLICY` and `HUNTING` rules | +15, once |
 
 Addresses written in the file are looked up too, so a known C2 server counts even if the sample never got to contact it.
 

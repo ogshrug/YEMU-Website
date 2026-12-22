@@ -11,7 +11,7 @@ Everything except [interactive sessions](/docs/interactive-sessions/) works from
 ```bash
 yemu analyze sample.bin                         # uses the [vm] defaults from the config
 yemu analyze sample.bin --vm ubuntu-clean --snapshot clean-baseline --pcap
-yemu analyze sample.bin --backend mock --json   # canned responses, result as JSON
+yemu analyze sample.bin --backend mock --json   # made-up results, printed as JSON
 yemu analyze a.exe b.exe c.exe --jobs 2         # two at a time (QEMU: the second runs on a clone)
 yemu analyze slow.exe --wait 600                # let one sample run up to 10 minutes
 yemu analyze invoice.exe --timezone Europe/Berlin --locale de-DE   # a German office PC for this run
