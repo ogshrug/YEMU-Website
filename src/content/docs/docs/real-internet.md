@@ -1,7 +1,7 @@
 ---
 title: Real internet for one run
 description: Give one sample the real internet through your own Tor, proxy or VPN, and what stops it from reaching anything else.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 Some malware does nothing without its real servers. A run can have the real internet, through **your own Tor, proxy or VPN**:
@@ -18,7 +18,7 @@ or pick it under **Internet** on the Analyze page. It is off by default, chosen 
 
 The analysis VM's only network card is a private cable to a second, throwaway VM, the gateway. The gateway has no way out either. It can only hand each connection to YEMU on your computer, which checks it and makes it through Tor, the proxy or the VPN:
 
-- **Never your own address.** If the exit doesn't work, the sample isn't started. It's checked every 5 seconds during the run; when it fails, every open connection is closed and nothing new is allowed. For Tor, the Tor Project confirms first that it really is Tor. For a VPN, every connection is tied to the VPN's network adapter, so it fails when the VPN drops and never takes the normal way; before the run YEMU asks Cloudflare which address the internet sees through the VPN and through your normal connection, and refuses a VPN that shows your own.
+- **Never your own address.** If the exit doesn't work, the sample isn't started. It's checked every 5 seconds during the run; when it fails, every open connection is closed and nothing new is allowed. For Tor, the Tor Project confirms first that it really is Tor. For a VPN, every connection is tied to the VPN's network adapter, so it fails when the VPN drops and never takes the normal way; before the run YEMU asks Cloudflare which address the internet sees through the VPN and through your normal connection, and refuses a VPN that shows your own. A proxy is checked the same way, so one on this computer that has no way out of its own is refused. If the gateway VM stops during the run, the internet is cut too.
 - **Only public addresses.** Your computer, your network and private addresses are refused, also when a name leads to them.
 - **Ports.** 80 and 443 are allowed. Mail, Windows file sharing, telnet, remote desktop and VNC are always refused. For others the app asks you, and the command line refuses them.
 - **TCP only.** UDP (except DNS lookups, which YEMU makes over HTTPS through the exit), ping and IPv6 go nowhere.

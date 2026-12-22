@@ -1,10 +1,10 @@
 ---
 title: Analyze a URL
 description: Fetch a URL, follow its redirects and downloads, and run what it delivers.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
-Give `yemu analyze` a URL instead of a file (`yemu analyze https://...`), or paste one under the drop zone on the **Analyze** page and press **Fetch**. YEMU downloads it **from this computer**, through `[url].proxy` when you set one, so use a proxy or VPN when the site shouldn't see your address. Then:
+Give `yemu analyze` a URL instead of a file (`yemu analyze https://...`), or paste one under the drop zone on the **Analyze** page and press **Fetch**. YEMU downloads it **from this computer**, through `[url].proxy` when you set one, so use a proxy or VPN when the site shouldn't see your address. Names are still looked up with this computer's DNS, even with a proxy; use a VPN if the lookup must stay private too. A download may take at most 15 minutes. Then:
 
 - It follows HTTP redirects, the `Refresh` header, and on a page a meta refresh, a script that sets `location`, or a download link (a file ending in `.exe`, `.zip`, `.js`, `.lnk` and so on). Up to `[url].max_redirects` steps; a loop stops it.
 - The file at the end is analyzed like a dropped one: a zip or 7z is opened, and you pick the file to run. A page that leads to no download is analyzed itself: the HTML file is scanned and run like any sample, and its title, password fields and links to downloads are in the report.

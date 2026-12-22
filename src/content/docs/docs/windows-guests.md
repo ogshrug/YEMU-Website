@@ -1,7 +1,7 @@
 ---
 title: Windows 11 guests
 description: Build and use a Windows 11 analysis VM, restart it mid-run, and see what Procmon and Sysmon record.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 ```bash
@@ -19,7 +19,7 @@ YEMU downloads the newest Windows 11 Enterprise 90-day evaluation it knows, **26
 
 ## When the evaluation expires
 
-The evaluation expires after 90 days. Rebuild the VM then, or install from your own licensed ISO with `--iso`.
+The evaluation expires after 90 days, counted from the install: reverting to the snapshot doesn't reset it. Once it has run out, Windows shuts itself down every hour. YEMU remembers when it built each VM and warns in `yemu doctor`, `yemu vm list` and the VMs page when fewer than 14 days are left. Rebuild the VM then, or install from your own licensed ISO with `--iso` (YEMU doesn't warn about those). A VM built before 0.9.72 counts from the day its folder was made (QEMU backend; on Linux only where the file system keeps that date).
 
 ## How a sample runs
 

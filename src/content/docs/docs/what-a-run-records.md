@@ -1,7 +1,7 @@
 ---
 title: What a run records
 description: Tracing, disk changes, capabilities, memory, network signatures, Sigma, configurations, screenshots and HTTPS.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 This page covers each source of evidence in a run: how it is collected, where it shows up in the report, and the setting that turns it off. How each finding counts towards the verdict is on the [Scoring](/docs/scoring/) page.
@@ -80,7 +80,7 @@ On Linux guests, at the end of the run, YEMU also copies the suspicious parts of
 
 ## Malware configurations
 
-Some families keep their settings (C2 addresses, keys, campaign ID) encoded inside the program. YEMU decodes them for five families, from their published formats:
+Some families keep their settings (C2 addresses, keys, campaign ID) encoded inside the program. YEMU decodes them for ten families, from their published formats:
 
 | Family | What's read |
 |---|---|
@@ -89,12 +89,17 @@ Some families keep their settings (C2 addresses, keys, campaign ID) encoded insi
 | Mirai and its forks | The string table, XORed with one byte (found from its encoded `/dev/watchdog`): the C2 and report domains |
 | XorDDoS | The C2 list, XORed with its 16-character key |
 | AsyncRAT and DcRat | The AES-encrypted settings: hosts, ports, version, mutex, and the key (only settings whose HMAC checks out count) |
+| njRAT | The plain settings beside its field separator (`\|'\|'\|`): host, port, registry key (also its mutex), campaign name and version |
+| XWorm | The AES-encrypted settings, with the key made from the MD5 of its mutex: hosts, port, key, splitter, version, install name, and a Telegram bot token when there is one |
+| Quasar (1.4 and later) | The AES-encrypted settings, keyed by its plain encryption key (as AsyncRAT, which took the code from Quasar): `host:port` list, version, mutex, install name, startup key and tag |
+| Remcos | The `SETTINGS` resource, RC4-encrypted with the key in front and LZNT1-compressed in newer builds: C2 list (with TLS), botnet name, mutex, install name, version |
+| Snake Keylogger | The DES-encrypted exfiltration settings: SMTP server, port, account, password and recipient, FTP address, Telegram bot token and chat ID |
 
-The sample, every file it dropped and its [process dumps](/docs/what-a-run-records/#process-dumps) are checked. A YARA rule picks the extractor, but a match alone names nothing: only a configuration that decodes counts. The report's **Config** tab, and the HTML and PDF reports, show it; its C2 addresses join the network IOCs (and the threat-intelligence lookups), and it adds `malware_config` (+70). Extractors run in the locked-down parser worker. On 720 benign Windows and Git binaries none matched. Each extractor is a module in `yemu/core/configs/` with a `RULE` and `extract(data)`; output uses [MaCo](https://github.com/CybercentreCanada/Maco)'s field names.
+The sample, every file it dropped and its [process dumps](/docs/what-a-run-records/#process-dumps) are checked. A YARA rule picks the extractor, but a match alone names nothing: only a configuration that decodes counts. The report's **Config** tab, and the HTML and PDF reports, show it; its C2 addresses join the network IOCs (and the threat-intelligence lookups), and it adds `malware_config` (+70). Extractors run in the locked-down parser worker. On 1,089 benign files (Windows and .NET Framework binaries, Git, and the [detection benchmark](/docs/scoring/#detection-benchmark)'s 55 installers and tools) none decoded. Of the benchmark's 24 real samples of the six .NET and Remcos families, 14 decoded; the other ten were droppers, crypters or obfuscated builds, whose settings only appear in memory once they run. Each extractor is a module in `yemu/core/configs/` with a `RULE` and `extract(data)`; output uses [MaCo](https://github.com/CybercentreCanada/Maco)'s field names.
 
 ## Network signatures (Suricata)
 
-When [Suricata](https://suricata.io) is installed, YEMU runs it over each run's capture, with the [ET Open](https://rules.emergingthreats.net) rules, and the report's **Alerts** tab (and the HTML and PDF reports) list what fired: signature, category, severity, and where from and to. Alerts are shown but not scored yet.
+When [Suricata](https://suricata.io) is installed, YEMU runs it over each run's capture, with the [ET Open](https://rules.emergingthreats.net) rules, and the report's **Alerts** tab (and the HTML and PDF reports) list what fired: signature, category, severity, and where from and to. An alert of severity 1 adds +15 to the score, once (`[scoring].suricata_alert`). ET Open's `INFO`, `POLICY` and `HUNTING` rules don't count, because they fire on ordinary traffic such as the guest's own update checks.
 
 - Suricata isn't bundled: it's GPLv2 native code with its own packages. Install it (`sudo apt install suricata` on Ubuntu, or the Windows installer from suricata.io, which needs [Npcap](https://npcap.com)), then fetch the rules with `yemu update suricata`, which runs `suricata-update` (`pip install suricata-update` if it's missing) into `<data>/suricata/rules`. `yemu doctor` shows what was found. `[suricata].path` and `[suricata].rules` point at others; `[suricata].enabled = false` turns it off.
 - ET Open has no versioned releases. `suricata-update` checks each download against the checksum the source publishes, and YEMU records the SHA-256 and rule count of what it installed.
@@ -106,4 +111,4 @@ When [Suricata](https://suricata.io) is installed, YEMU runs it over each run's 
 
 [Sigma](https://github.com/SigmaHQ/sigma) is the community's format for detection rules over logs. `yemu update sigma` downloads SigmaHQ's core rules (release `r2026-07-01`, pinned and SHA-256 checked) and converts each one, once, into an SQLite query with [pySigma](https://github.com/SigmaHQ/pySigma); about 900 of the 1,400 apply to what YEMU records. After a run, the sample's events are laid out the way Sysmon names them (process creation, file and registry changes, network connections, DNS, image loads) and every query runs over them, in the locked-down parser worker. The fake internet's HTTP requests stand in for a proxy log.
 
-The report's **Sigma** tab, and the HTML and PDF reports, list each rule that matched with its level, its author, how many events matched and an example. Matches are shown but not scored yet: on the calibration corpus the core rules match only malicious samples (e.g. *Linux Reverse Shell Indicator*, *Suspicious Startup Folder Persistence*), but scoring waits for more runs. The rules are licensed under the [Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License), which asks for the attribution the report shows. `[sigma].enabled = false` turns it off; `yemu doctor` shows the rules in use.
+The report's **Sigma** tab, and the HTML and PDF reports, list each rule that matched with its level, its author, how many events matched and an example. A rule rated high or critical adds +30 to the score, once however many match (`[scoring].sigma_match`); lower levels are shown only. On the calibration corpus and in the [detection benchmark](/docs/scoring/#detection-benchmark)'s 55 benign programs, no benign file matched a high or critical rule, while malicious ones did (e.g. *Linux Reverse Shell Indicator*, *Bypass UAC via CMSTP*). The rules are licensed under the [Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License), which asks for the attribution the report shows. `[sigma].enabled = false` turns it off; `yemu doctor` shows the rules in use.

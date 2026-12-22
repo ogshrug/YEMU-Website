@@ -1,7 +1,7 @@
 ---
 title: Run your first analysis
 description: Try YEMU without a VM, detonate a harmless file in a real one, and read the report.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 You need [YEMU installed](/docs/install/) and, for a real run, [an analysis VM](/docs/prepare-a-vm/).
@@ -60,7 +60,7 @@ Each analysis ends with a status:
 | `completed` | The run finished |
 | `failed` | The VM couldn't be prepared safely, or the run hit an error. The report's banner shows the reason |
 | `timeout` | It hit `[analysis].timeout`; the verdict is based on partial results |
-| `interrupted` | YEMU was killed mid-run |
+| `interrupted` | YEMU was killed mid-run, or you pressed **Stop and kill** |
 
 `yemu analyze` also sets an exit code for scripts and pipelines:
 

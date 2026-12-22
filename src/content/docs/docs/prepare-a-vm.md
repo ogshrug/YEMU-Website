@@ -1,7 +1,7 @@
 ---
 title: Prepare an analysis VM
 description: Build an isolated Linux or Windows 11 analysis VM with a clean-baseline snapshot.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 The pipeline needs a VM that has **qemu-guest-agent** running and a snapshot named **`clean-baseline`**.
@@ -28,14 +28,14 @@ YEMU builds one VM per Linux family, from the most popular distro in each, and W
 
 Every one gets an XFCE desktop that logs in by itself as `analyst`, so interactive sessions show a real desktop and a package's programs start in that session during an analysis. `--no-desktop` leaves it out, which makes the VM faster to build and boot.
 
-The desktop app's **Prepare New VM** button runs the same flow:
+The desktop app's **Create VM** button runs the same flow:
 
 1. Downloads the distro's cloud image. It's cached, so the next VM reuses it.
-2. Builds a cloud-init seed. It creates the `analyst` account with a random password, turns off SSH password login, and installs `qemu-guest-agent`, `strace`, `bpftrace`, `tcpdump`, `yara` and the desktop. The guest logs the install to `/var/log/yemu-provision.log`, and YEMU stops with the failing step if one fails.
+2. Builds a cloud-init seed. It creates the `analyst` account with no `sudo` (samples run as it; its random password is set later through the guest agent, so the seed holds none), turns off SSH password login, and installs `qemu-guest-agent`, `strace`, `bpftrace`, `tcpdump`, `yara` and the desktop. The guest logs the install to `/var/log/yemu-provision.log`, and YEMU stops with the failing step if one fails.
 3. Boots the VM on a **NAT** network so the guest can install its tools (`yemu-provision` on libvirt, user-mode NAT on qemu).
 4. Moves the VM onto the **isolated** analysis network: `malware-analysis` with no `<forward>` on libvirt, or `restrict=on` on qemu. Then it checks that the VM can no longer reach the internet.
 5. Installs the [software presets](/docs/prepare-a-vm/#lived-in-guests) and makes the guest look used, still on the NAT network.
-6. Waits for the desktop to start, takes the `clean-baseline` snapshot and prints the `analyst` password. Interactive sessions set a fresh one each time.
+6. Waits for the desktop to start, takes the `clean-baseline` snapshot, removes the first-boot disc and prints the `analyst` password. Interactive sessions set a fresh password each time.
 
 ### Lived-in guests
 

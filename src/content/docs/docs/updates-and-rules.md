@@ -1,7 +1,7 @@
 ---
 title: Updates and rules
 description: Keep YEMU and its YARA rules up to date.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 ## YARA rules
@@ -14,7 +14,7 @@ YEMU's default rule source is **[YARA Forge](https://github.com/YARAHQ/yara-forg
 | `extended` | ~10,700 | You'd rather see more hits and don't mind triaging a few false positives |
 | `full` | everything | You're researching or hunting and noise is acceptable |
 
-You can sync several sources at once. Each `[[rules.sources]]` entry is either a YARA Forge package or any GitHub rule repository, and each one lands in its own rule set; all of them are loaded for every analysis. `ref` is optional and pins a release tag or commit.
+You can sync several sources at once. Each `[[rules.sources]]` entry is either a YARA Forge package or any GitHub rule repository, and each one lands in its own rule set; all of them are loaded for every analysis. A rule that uses `include` to read another file is refused. `ref` is optional and pins a release tag or commit.
 
 ```toml
 [rules]
@@ -53,7 +53,7 @@ The desktop app checks GitHub for a newer release when it starts, at most once a
 
 | How YEMU is installed | What happens |
 |---|---|
-| Windows installer | **Download and install** fetches the new installer, verifies it against the release's signed `SHA256SUMS.txt`, closes YEMU and starts the installer. Your data is kept. |
+| Windows installer | **Download and install** fetches the new installer, verifies it against the release's signed `SHA256SUMS.txt` (an older release can't pass as an update), closes YEMU and starts the installer. Your data is kept. |
 | Portable zip | Downloads and verifies the new zip, then opens its folder. Unzip it over your current copy. |
 | pip / source | Shows the `pip install --upgrade` command for the release wheel. |
 | Linux bundle | Links to the new tarball. Re-run `install.sh`. |
