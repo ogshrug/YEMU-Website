@@ -80,11 +80,11 @@ const signature = release?.assets.signature;
       <div class="block">
         <h2>Check what you downloaded</h2>
         <p>
-          Each release lists the checksum of every file in
+          The checksum of every file is in
           {sums ? <a href={sums.url}><code>SHA256SUMS.txt</code></a> : <code>SHA256SUMS.txt</code>}, signed with
           YEMU’s Ed25519 release key
           ({signature ? <a href={signature.url}><code>SHA256SUMS.txt.sig</code></a> : <code>SHA256SUMS.txt.sig</code>}).
-          The app’s own updater checks both before it accepts an update.
+          When YEMU updates itself, it checks both.
         </p>
         <p>
           The Windows files aren’t code-signed yet, so SmartScreen may warn the first time you run them. The

@@ -1,38 +1,63 @@
 ---
 title: Real internet for one run
 description: Give one sample the real internet through your own Tor, proxy or VPN, and what stops it from reaching anything else.
-matches: "0.9.74"
+matches: "0.9.75"
 ---
 
-Some malware does nothing without its real servers. A run can have the real internet, through **your own Tor, proxy or VPN**:
+Some malware does nothing until it can talk to its real servers. For those, you can give a single run the real internet through your own Tor, proxy or VPN:
 
 ```bash
 yemu analyze sample.exe --vm win11-clean --internet tor
 ```
 
-or pick it under **Internet** on the Analyze page. It is off by default, chosen for one run at a time and never saved as a setting. The app asks you to confirm, and **Stop internet** cuts it off during the run. It needs the QEMU backend.
+In the app, choose it under **Internet** on the Analyze page. YEMU asks you to confirm, and **Stop internet** cuts it off at any time. You choose it again for every run, because it's never saved as a setting. It needs the QEMU backend.
 
-**This is live malware on the real internet.** It can download more malware, send out whatever is in the VM and abuse the sites it can reach, and its operators can see that it ran. The limits below make that smaller, not harmless. Check that your Tor, proxy or VPN provider and the law where you live allow it.
+**This is live malware on the real internet.** It can download more malware, send out whatever is in the VM and attack the sites it can reach. The people behind it can see that it ran. The limits below reduce the damage it can do, but they don't make it harmless. Check that the law where you live allows this, and that your Tor, proxy or VPN provider does too.
 
 ## How it works
 
-The analysis VM's only network card is a private cable to a second, throwaway VM, the gateway. The gateway has no way out either. It can only hand each connection to YEMU on your computer, which checks it and makes it through Tor, the proxy or the VPN:
+The analysis VM has one network cable, and it goes to a second, throwaway VM called the gateway. The gateway can't reach the internet either. All it can do is hand each connection to YEMU on your computer. YEMU checks the connection and then makes it through Tor, the proxy or the VPN.
 
-- **Never your own address.** If the exit doesn't work, the sample isn't started. It's checked every 5 seconds during the run; when it fails, every open connection is closed and nothing new is allowed. For Tor, the Tor Project confirms first that it really is Tor. For a VPN, every connection is tied to the VPN's network adapter, so it fails when the VPN drops and never takes the normal way; before the run YEMU asks Cloudflare which address the internet sees through the VPN and through your normal connection, and refuses a VPN that shows your own. A proxy is checked the same way, so one on this computer that has no way out of its own is refused. If the gateway VM stops during the run, the internet is cut too.
-- **Only public addresses.** Your computer, your network and private addresses are refused, also when a name leads to them.
-- **Ports.** 80 and 443 are allowed. Mail, Windows file sharing, telnet, remote desktop and VNC are always refused. For others the app asks you, and the command line refuses them.
-- **TCP only.** UDP (except DNS lookups, which YEMU makes over HTTPS through the exit), ping and IPv6 go nowhere.
-- **Limits per run.** 60 connections a minute, 30 different addresses, 20 MB sent, 200 MB received. Past any of them the internet is cut for the rest of the run, and the report says so. At most 10 connections are open at once and 1 MB is sent per second; more has to wait, and more than 120 names looked up in a minute get no answer. Nothing gets out before the sample starts. The guest system's own updates and telemetry (Windows Update, Defender's definitions, Edge, apt, snap) get no answer, so they don't use up the limits; `refuse_names` in the config is that list. Anything else Windows or Ubuntu does by itself counts.
+### Your address stays hidden
+
+Before the run, YEMU checks that the exit works and hides you. For Tor, it asks the Tor Project. For a VPN or proxy, it asks Cloudflare which address the internet sees, and compares that with your normal one. If they're the same, or the exit doesn't work, the sample isn't started.
+
+During the run it checks again every 5 seconds. If the exit fails, or the gateway VM stops, every connection is closed and no new ones are allowed. VPN connections are tied to the VPN's network adapter, so they fail when the VPN drops and never fall back to your normal connection.
+
+### What it can connect to
+
+Only public addresses. Your computer, your network and private addresses are refused, even when a public-looking name leads to them.
+
+Ports 80 and 443 are open. Mail, Windows file sharing, telnet, remote desktop and VNC are always blocked. For any other port the app asks you, and the command line refuses.
+
+Only TCP gets out. Ping, IPv6 and UDP go nowhere. YEMU does the DNS lookups itself, over HTTPS through the exit.
+
+### Limits
+
+| Limit | Most allowed |
+|---|---|
+| Connections per minute | 60 |
+| Different addresses | 30 |
+| Sent | 20 MB |
+| Received | 200 MB |
+
+Go over any of these and the internet is cut for the rest of the run. The report says when that happened.
+
+Some things only slow down: more than 10 connections open at once, or more than 1 MB sent per second. After 120 names looked up in a minute, further lookups get no answer.
+
+Nothing gets out before the sample starts. The guest's own updates and telemetry (Windows Update, Defender, Edge, apt, snap) get no answer, so they don't eat into the limits. You can change that list with `refuse_names`. Anything else Windows or Ubuntu does by itself does count.
 
 ## In the report
 
-The report shows the exit, every name and connection asked for, whether it was allowed, and the bytes each way. HTTPS isn't decrypted in these runs. The sample starts about a minute later, because the gateway boots first (it uses 1 GB of memory).
+You get the exit that was used, every name and connection the sample asked for, whether it was allowed, and how much was sent each way. HTTPS isn't decrypted in these runs.
+
+Expect the sample to start about a minute later than usual, because the gateway has to boot first. It uses 1 GB of memory.
 
 ## Set it up
 
-Set the exits on the **Fake internet** page or in the config. Tor must already be running: the Tor service listens on port 9050, Tor Browser on 9150.
+Set your exits on the **Fake internet** page or in the config. Tor has to be running already. The Tor service listens on port 9050 and Tor Browser on 9150.
 
-A VPN must be connected before you start the run. `vpn` is the name of its network adapter: the **Fake internet** page lists the ones that are connected, and `--internet vpn` without one names them. It must carry internet traffic, which Tailscale, for example, only does with an exit node.
+Connect a VPN before you start the run. `vpn` is the name of its network adapter. The **Fake internet** page lists the ones that are connected, and so does `--internet vpn` when you haven't set one. The VPN has to carry your internet traffic. Tailscale, for example, only does that with an exit node.
 
 ```toml
 [internet]

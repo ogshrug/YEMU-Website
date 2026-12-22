@@ -1,10 +1,10 @@
 ---
 title: Search and similar samples
 description: Find a hash, domain, path or rule in every analysis, and earlier analyses like this one.
-matches: "0.9.74"
+matches: "0.9.75"
 ---
 
-`yemu search <query>`, or Enter in the History page's search box, finds every analysis on this machine that holds a value:
+`yemu search <query>` looks through every analysis on your computer. In the app, type in the History page's search box and press Enter.
 
 | Query | Matched as |
 |---|---|
@@ -12,16 +12,18 @@ matches: "0.9.74"
 | a domain (`evil.example`) | the domain, its subdomains, and URLs on it |
 | an IP address | an address contacted or embedded in the file, and URLs on it |
 | an ATT&CK ID (`T1547`) | the technique and its sub-techniques, as seen in the run (not capa's possible ones) |
-| anything else | a piece of any value: file paths, registry keys, command lines, URLs, file and process names, YARA, Sigma and Suricata rule names |
+| anything else | part of any value: file paths, registry keys, command lines, URLs, file and process names, and YARA, Sigma and Suricata rule names |
 
-A prefix picks the kind: `hash:`, `filename:`, `domain:`, `ip:`, `url:`, `path:`, `registry:`, `cmdline:`, `attack:`, `yara:` or `signature:` (for example `registry:CurrentVersion\Run` or `yara:UPX`). Each analysis's values go into the database's `search_terms` table when it's saved; analyses from older versions are indexed the first time you search. Unlike the Similar tab, nothing is left out: the guest OS's own traffic is searchable too.
+To search one kind of value only, put its name in front: `hash:`, `filename:`, `domain:`, `ip:`, `url:`, `path:`, `registry:`, `cmdline:`, `attack:`, `yara:` or `signature:`. For example, `registry:CurrentVersion\Run` or `yara:UPX`.
+
+Search covers the guest's own traffic too, so some hits may have nothing to do with the sample. The first search after an update can take longer, while YEMU indexes analyses from older versions.
 
 ## Similar samples
 
-Each report has a **Similar** tab (and `yemu similar <id>` on the command line) with the earlier analyses that look like this one, closest first, and why:
+The **Similar** tab of a report lists earlier analyses that look like this one, closest first, and says what they have in common. `yemu similar <id>` does the same.
 
-- **TLSH**, a fuzzy hash of the file (shown on the Static tab, in the same `T1...` form VirusTotal and MalwareBazaar show). A distance up to 30 means very close, up to 100 related. The same file run before is listed as such.
-- **What they share:** YARA rules, domains, URLs and IP addresses contacted, indicators embedded in the file, the set of imported functions, and dropped files (by SHA-256).
-- The guest OS's own traffic doesn't count: PCAP-only indicators, the distros' and Windows' update and time servers, and any value that most of your analyses have.
+YEMU compares two things. The first is TLSH, a fuzzy hash of the file. A distance up to 30 is very close, and up to 100 is related. It's shown on the Static tab in the `T1...` form that VirusTotal and MalwareBazaar use.
 
-TLSH is computed in Python, about a second per MB (files over 32 MB get none), or by the `py-tlsh` module when it's installed (`pip install py-tlsh`, which needs a C++ compiler). Analyses from before this version are indexed the first time a report is compared with them; they have no TLSH, so they match on shared features only.
+The second is what the analyses share: YARA rules, the domains, URLs and IPs they contacted, addresses embedded in the file, imported functions and dropped files. Things the guest does by itself don't count here, like talking to update and time servers. Neither does anything that most of your analyses have.
+
+TLSH takes about a second per MB, and files over 32 MB don't get one. If you install `py-tlsh` (it needs a C++ compiler), YEMU uses that and it's faster. Analyses from versions without TLSH can still match on what they share.

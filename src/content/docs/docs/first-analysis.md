@@ -1,7 +1,7 @@
 ---
 title: Run your first analysis
 description: Try YEMU without a VM, detonate a harmless file in a real one, and read the report.
-matches: "0.9.74"
+matches: "0.9.75"
 ---
 
 You need [YEMU installed](/docs/install/) and, for a real run, [an analysis VM](/docs/prepare-a-vm/).
@@ -12,11 +12,11 @@ You need [YEMU installed](/docs/install/) and, for a real run, [an analysis VM](
 yemu doctor
 ```
 
-It checks the dependencies for this host: QEMU, acceleration, libvirt and your groups, among others. Fix anything it reports first; [Troubleshooting](/docs/troubleshooting/) covers the common cases.
+This checks QEMU, acceleration, libvirt and the rest. Fix what it reports before you go on. [Troubleshooting](/docs/troubleshooting/) has the common problems.
 
 ## Try it without a VM
 
-The `mock` backend returns canned responses, so you can look around the app and the command line without a hypervisor. Its results say nothing about the file.
+The `mock` backend lets you look around without a VM. It makes its results up, so they say nothing about your file.
 
 ```bash
 yemu analyze sample.bin --backend mock
@@ -24,7 +24,7 @@ yemu analyze sample.bin --backend mock
 
 ## Detonate a file
 
-Start with something harmless, such as a short script of your own, to see that the VM, the snapshot and the network isolation work.
+Start with something harmless, like a short script of your own, to see that everything works.
 
 ```bash
 yemu analyze sample.bin                                       # the default VM and snapshot
@@ -35,9 +35,9 @@ yemu analyze slow.exe --vm win11-clean --wait 600             # let it run for u
 
 The default VM is `ubuntu-clean` and the default snapshot `clean-baseline`. Both are in the `[vm]` section of the [configuration](/docs/configuration/#vm).
 
-In the desktop app, open **Analyze**, drop the file on the page, pick the VM and press **Start analysis**. The stage tracker shows each step as it runs.
+In the app, open **Analyze**, drop the file on the page, pick the VM and press **Start analysis**.
 
-Before every run YEMU checks the VM's network interfaces. If one can reach your LAN or the internet, the run aborts. See [Safety](/security/#safety) for the one exception you can turn on.
+Before every run YEMU checks that the VM can't reach your network or the internet. If it can, the run stops there. [Safety](/security/#safety) has the one exception you can turn on.
 
 ## Read the report
 
@@ -47,9 +47,9 @@ yemu report 12         # one analysis and its events, as JSON
 yemu export 12         # a one-file HTML report
 ```
 
-In the app, the report opens from the result card or from **History**. Start with **Why this verdict**: it lists every finding that added to the score. [Scoring](/docs/scoring/) explains the points, and [What a run records](/docs/what-a-run-records/) explains the other tabs.
+In the app, press **Open report** when the run is done, or find it later in **History**. Start with **Why this verdict**, which lists everything that added to the score. [Scoring](/docs/scoring/) explains the points and [What a run records](/docs/what-a-run-records/) the other tabs.
 
-A `clean` verdict means nothing was observed, not that the file is safe.
+`clean` means YEMU saw nothing suspicious. The file could still be dangerous.
 
 ## Status and exit codes
 
@@ -59,7 +59,7 @@ Each analysis ends with a status:
 |---|---|
 | `completed` | The run finished |
 | `failed` | The VM couldn't be prepared safely, or the run hit an error. The report's banner shows the reason |
-| `timeout` | It hit `[analysis].timeout`; the verdict is based on partial results |
+| `timeout` | It ran into `[analysis].timeout`. The verdict covers what was recorded until then |
 | `interrupted` | YEMU was killed mid-run, or you pressed **Stop and kill** |
 
 `yemu analyze` also sets an exit code for scripts and pipelines:
