@@ -1,7 +1,7 @@
 ---
 title: Interactive sessions and automated interactivity
 description: Use the VM yourself while YEMU records, or let YEMU open attachments, links and dialogs.
-matches: "0.9.76"
+matches: "0.9.75"
 ---
 
 ## Interactive sessions

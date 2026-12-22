@@ -1,7 +1,7 @@
 ---
 title: Prepare an analysis VM
 description: Build an isolated Linux or Windows 11 analysis VM with a clean-baseline snapshot.
-matches: "0.9.76"
+matches: "0.9.75"
 ---
 
 Samples run in a VM that YEMU puts back to a clean snapshot before each run. YEMU can build that VM for you. If you make your own, it needs **qemu-guest-agent** running and a snapshot called **`clean-baseline`**.

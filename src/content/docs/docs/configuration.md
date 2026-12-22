@@ -1,7 +1,7 @@
 ---
 title: Configuration
 description: Every section and key of YEMU's config.toml, with its default.
-matches: "0.9.76"
+matches: "0.9.75"
 tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 ---
 

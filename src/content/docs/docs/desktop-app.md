@@ -1,7 +1,7 @@
 ---
 title: Desktop app
 description: The pages of the YEMU desktop app, its shortcuts and its themes.
-matches: "0.9.76"
+matches: "0.9.75"
 ---
 
 ```bash

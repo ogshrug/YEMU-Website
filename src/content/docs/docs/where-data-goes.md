@@ -1,7 +1,7 @@
 ---
 title: Where data goes
 description: Where YEMU keeps its database, reports, logs, settings and VMs.
-matches: "0.9.76"
+matches: "0.9.75"
 ---
 
 | What | Linux | Windows |

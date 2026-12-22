@@ -1,7 +1,7 @@
 ---
 title: YEMU documentation
 description: What YEMU does, how a run works, and where to find everything in these docs.
-matches: "0.9.76"
+matches: "0.9.75"
 ---
 
 YEMU runs a suspicious file in a virtual machine on your own computer and writes down what the file does. You get a report, a score from 0 to 100 and a verdict. It works on Linux and Windows, as a desktop app or from the command line with `yemu`.

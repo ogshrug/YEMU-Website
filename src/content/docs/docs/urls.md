@@ -1,7 +1,7 @@
 ---
 title: Analyze a URL
 description: Fetch a URL, follow its redirects and downloads, and run what it delivers.
-matches: "0.9.76"
+matches: "0.9.75"
 ---
 
 Give `yemu analyze` a link instead of a file, or paste one under the drop zone on the **Analyze** page and press **Fetch**.
