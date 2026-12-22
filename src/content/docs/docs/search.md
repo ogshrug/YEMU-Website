@@ -1,7 +1,7 @@
 ---
 title: Search and similar samples
 description: Find a hash, domain, path or rule in every analysis, and earlier analyses like this one.
-matches: "0.9.75"
+matches: "0.9.76"
 ---
 
 `yemu search <query>` looks through every analysis on your computer. In the app, type in the History page's search box and press Enter.

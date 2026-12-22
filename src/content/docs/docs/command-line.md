@@ -1,7 +1,7 @@
 ---
 title: Command line
 description: The yemu command for analyses, reports, VMs, updates and maintenance, with its exit codes.
-matches: "0.9.75"
+matches: "0.9.76"
 ---
 
 Everything except [interactive sessions](/docs/interactive-sessions/) works from a terminal, on Linux and Windows. `yemu <command> --help` lists every option.
