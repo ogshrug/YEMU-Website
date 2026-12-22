@@ -1,7 +1,7 @@
 ---
 title: Search and similar samples
 description: Find a hash, domain, path or rule in every analysis, and earlier analyses like this one.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 `yemu search <query>`, or Enter in the History page's search box, finds every analysis on this machine that holds a value:

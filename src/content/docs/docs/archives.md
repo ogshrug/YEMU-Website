@@ -1,7 +1,7 @@
 ---
 title: Archives
 description: Analyze a sample from a password-protected zip or 7z without unpacking it yourself.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 Malware is usually shared in password-protected archives, so you never have to unpack a sample on your own machine. Give YEMU the zip or 7z as it is:

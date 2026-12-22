@@ -1,14 +1,14 @@
 ---
 title: Desktop app
 description: The pages of the YEMU desktop app, its shortcuts and its themes.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 ```bash
 yemu gui              # or the yemu-gui launcher
 ```
 
-The app is the same on Windows and Linux. These screenshots come from the YEMU repo and were taken with 0.9.23, so newer pages and tabs are missing from them.
+The app is the same on Windows and Linux. These screenshots come from the YEMU repo, and may be a few releases behind.
 
 ![The Analyze page after a run on an Ubuntu guest, light theme: the sample and VM on the left, the finished stages, the score and the log on the right](../../../assets/yemu/analyze-light.png)
 
@@ -16,11 +16,16 @@ The app is the same on Windows and Linux. These screenshots come from the YEMU r
 
 Drag a file onto the drop zone (or click to browse; a zip or 7z is opened and you pick the file inside it to run, see [Archives](/docs/archives/)), or paste a URL and **Fetch** it (see [Analyzing a URL](/docs/urls/)), pick the VM and snapshot, set how long it may run, and optionally turn on PCAP or an [interactive session](/docs/interactive-sessions/).
 
-While it runs, a stage tracker (revert, inject, execute, memory scan, collect, score) shows progress. Below it, **Live analysis** shows the process tree, network connections, file and registry changes (reads are hidden until you tick **Show reads**), detections (YARA hits and the behaviour findings) and the score so far, as the run reports them, above the live log. The score so far leaves out capa, memory forensics and lookups, which come at the end. When it finishes, a result card shows the score and verdict.
+While it runs, a stage tracker (revert, inject, execute, memory scan, collect, score) shows progress, with two buttons:
+
+- **Close and report** (orange) ends the sample's time now, then collects and scores what was recorded.
+- **Stop and kill** (red) powers the VM off and discards the run, with no report.
+
+You can't change the sample or the VM during a run. Below the tracker, **Live analysis** shows the process tree, network connections, file and registry changes (reads are hidden until you tick **Show reads**), detections (YARA hits and the behaviour findings) and the score so far, as the run reports them, above the live log. The score so far leaves out capa, memory forensics and lookups, which come at the end. When it finishes, a result card shows the score and verdict.
 
 ## History
 
-Every analysis, with verdict counts, search by file name or ID, and a verdict filter. Press Enter in the search box to search inside every analysis (see [Search](/docs/search/)); a **Found** column shows what matched. Double-click a row to open its report.
+Every analysis, with verdict counts, search by file name or ID, and a verdict filter. Press Enter in the search box to search inside every analysis (see [Search](/docs/search/)); a **Found** column shows what matched. Double-click a row or press Enter to open its report. **Delete** removes the selected analyses with their reports, captures, screenshots and dropped files.
 
 ## Report
 
@@ -49,7 +54,7 @@ Export to PDF, JSON, a one-file HTML report, a STIX 2.1 bundle or a MISP event.
 
 ## VMs
 
-Shows the backend and its acceleration, and each VM's state and snapshots. Create a VM (with live progress), start, stop, open its screen with **Console**, or delete it.
+Shows the backend and its acceleration, and each VM's state and snapshots. Create a VM (with live progress), start, stop, open its screen with **Console**, or delete it. It warns you when a Windows VM's [90-day evaluation](/docs/windows-guests/#when-the-evaluation-expires) is about to end.
 
 ![The VMs page](../../../assets/yemu/vms.png)
 
@@ -65,10 +70,14 @@ Everything the in-guest fake internet answers: the answer address or NXDOMAIN, p
 
 ## Settings
 
-Backend, default VM and snapshot, timeouts, Windows Defender in the guest, QEMU folder and acceleration, the network-isolation override, theme and accent colour, YARA rule sources (**Add source**, **Remove**) and app updates, the abuse.ch threat-intelligence lists and Auth-Key, and the online hash lookups. Also shows where data is stored, **Run checks** runs `yemu doctor`, and **About** shows the version and licences. In a narrow window the cards stack in one column.
+Backend, default VM and snapshot, timeouts, Windows Defender in the guest, [what opens each file type](/docs/configuration/#opening-files-with-your-own-program), QEMU folder and acceleration, the network-isolation override, theme and accent colour, YARA rule sources (**Add source**, **Remove**) and app updates, the abuse.ch threat-intelligence lists and Auth-Key, and the online hash lookups. Also shows where data is stored, **Run checks** runs `yemu doctor`, and **About** shows the version and licences. In a narrow window the cards stack in one column.
 
 ## Shortcuts and themes
 
-`Ctrl+O` opens a sample, and `Ctrl+1` to `Ctrl+6` switch pages. The theme follows the system light or dark setting unless you set one in Settings, where you can also pick one of four accent colours: terracotta, deep teal, violet and cyan.
+`Ctrl+O` opens a sample, `Ctrl+F` goes to the page's search box, and `Ctrl+1` to `Ctrl+6` switch pages. In History, `Enter` opens a report and `Del` deletes. The drop zone and the page list work from the keyboard too.
+
+If you quit during an analysis, YEMU asks first, then powers the VM off before it closes. It also asks before it drops unsaved changes to a YARA rule.
+
+The theme follows the system light or dark setting unless you set one in Settings, where you can also pick one of four accent colours: terracotta, deep teal, violet and cyan.
 
 ![The Analyze page in each accent colour, in light and dark](../../../assets/yemu/accents.png)

@@ -1,7 +1,7 @@
 ---
 title: Command line
 description: The yemu command for analyses, reports, VMs, updates and maintenance, with its exit codes.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 `yemu` runs analyses, manages VMs and exports reports from a terminal, on Linux and Windows. Interactive sessions need the [desktop app](/docs/desktop-app/). `yemu <command> --help` lists every option.
@@ -39,6 +39,7 @@ See [Archives](/docs/archives/), [Analyze a URL](/docs/urls/), [Real internet fo
 yemu reports                                  # recent analyses (--limit, --json)
 yemu report 12                                # one analysis and its events, as JSON
 yemu export 12 --format html|stix|misp|json|pdf [-o FILE | -o -]   # default: the reports folder
+yemu delete 12 13 --yes                       # with their reports, captures, screenshots and dropped files
 yemu similar 12 [--limit N] [--json]          # earlier analyses like this one
 yemu search evil.example [--limit N] [--json] # every analysis with this domain, hash, IP, path, key, rule...
 ```
@@ -78,7 +79,10 @@ yemu paths                    # where YEMU stores data
 yemu config [--init]          # show the effective settings, or write a commented config.toml
 yemu cleanup                  # delete memory dumps older than [memory].cleanup_days (--older-than DAYS, --all)
 yemu calibrate export <id> --expect clean | run [dir] [--search]   # the scoring corpus
+yemu benchmark set.json [--out DIR] [--fresh | --rescore]          # detection rate on a labelled set of files
 ```
+
+See [Calibration](/docs/scoring/#calibration) and [Detection benchmark](/docs/scoring/#detection-benchmark) for the last two.
 
 ## Parallel analyses
 

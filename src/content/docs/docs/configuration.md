@@ -1,7 +1,7 @@
 ---
 title: Configuration
 description: Every section and key of YEMU's config.toml, with its default.
-matches: "0.9.62"
+matches: "0.9.74"
 tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 ---
 
@@ -85,8 +85,8 @@ The exits for [a run with the real internet](/docs/real-internet/). Setting them
 
 | Key | Default | What it does |
 |---|---|---|
-| `execution_wait` | `60` | Most seconds a sample runs; logs are collected as soon as it exits. Per run: `--wait`, or **Run for** |
-| `timeout` | `900` | Hard limit for a whole analysis, in seconds. The VM is powered off after it |
+| `execution_wait` | `60` | Most seconds a sample runs; logs are collected as soon as it exits. Per run: `--wait`, or **Run for**. Interactive sessions have no limit |
+| `timeout` | `900` | Hard limit for a whole analysis, in seconds. The VM is powered off after it. Interactive sessions have no limit |
 | `simulate_user` | `true` | Moves and clicks the guest's mouse while the sample runs |
 | `interactivity` | `true` | Opens attachments, follows links and clicks through dialogs. See [Automated interactivity](/docs/interactive-sessions/#automated-interactivity) |
 | `screenshot_interval` | `5` | Seconds between [screenshots](/docs/what-a-run-records/#screenshots). `0` turns them off |
@@ -111,6 +111,21 @@ The exits for [a run with the real internet](/docs/real-internet/). Setting them
 | `guest_locale` | `""` | The guest's locale for every run, such as `de-DE`. Per run: `--locale` |
 | `reboot` | `false` | Windows guests: restart once after the sample's wait. Per run: `--reboot` |
 | `reboot_wait` | `120` | Seconds to keep watching after the restart |
+| `openers` | `[]` | `[[analysis.openers]]` tables: `ext`, `os`, `program` and `args`. See below |
+
+### Opening files with your own program
+
+**Open files with** in Settings (or `[[analysis.openers]]` in the config) picks the program that opens a file type in the guest. In an automatic run it takes the place of running the sample (Linux) or of its usual program (Windows: `cmd` for `.bat`, `wscript` for `.js`, and so on). Each row has the type (`.pdf`), the guest (`linux` or `windows`), the program and its arguments, where `{file}` is the sample's path, quoted by YEMU (left out, it goes at the end). The longest matching type wins (`.tar.gz` before `.gz`).
+
+```toml
+[[analysis.openers]]
+ext = ".pdf"
+os = "linux"
+program = "evince"
+args = "{file}"
+```
+
+The program runs as the sample would: as the unprivileged `analyst`, under the tracer, and on Windows inside the sample's process tree (its command line names the sample), so what it does is scored.
 
 ## scoring
 
@@ -118,7 +133,7 @@ Points per finding, and the verdict thresholds. [Scoring](/docs/scoring/) explai
 
 | Key | Default | What it does |
 |---|---|---|
-| `weights_version` | `2` | Set by YEMU, so weights left at old defaults move to new ones |
+| `weights_version` | `3` | Set by YEMU, so weights left at old defaults move to new ones |
 | `yara_match` | `80` | YARA matches, times the square of the surest rule's confidence |
 | `yara_many_bonus` | `10` | Added when many rules matched |
 | `yara_many_threshold` | `3` | How many rules count as many |
@@ -135,6 +150,8 @@ Points per finding, and the verdict thresholds. [Scoring](/docs/scoring/) explai
 | `malware_config` | `70` | A known family's configuration was decoded |
 | `memory_injection` | `35` | Code in memory that no file backs |
 | `memory_rootkit` | `60` | A hidden process or a hooked system call |
+| `sigma_match` | `30` | A Sigma rule rated high or critical matched, once |
+| `suricata_alert` | `15` | A Suricata alert of severity 1, once |
 | `suspicious_threshold` | `30` | Lowest score for `suspicious` |
 | `malicious_threshold` | `70` | Lowest score for `malicious` |
 
@@ -194,7 +211,7 @@ See [Memory forensics](/docs/what-a-run-records/#memory-forensics-volatility) an
 | Key | Default | What it does |
 |---|---|---|
 | `enabled` | `true` | Dumps the guest's RAM and reads it with Volatility 3 |
-| `volatility` | `""` | The `vol` program to run. Empty: YEMU finds it |
+| `volatility` | `""` | The `vol` program to run: a name on the PATH or a full path. Empty: YEMU finds it |
 | `timeout` | `900` | Seconds for all of Volatility's checks |
 | `keep_dump` | `false` | Keeps the dump, which is as big as the guest's RAM |
 | `process_dumps` | `true` | Linux guests: copies the sample's suspicious memory regions out |
@@ -209,7 +226,7 @@ Suricata is installed separately. See [Network signatures](/docs/what-a-run-reco
 | Key | Default | What it does |
 |---|---|---|
 | `enabled` | `true` | Runs when Suricata and its rules are found |
-| `path` | `""` | The `suricata` program. Empty: the PATH, then `C:\Program Files\Suricata` |
+| `path` | `""` | The `suricata` program: a name on the PATH or a full path. Empty: the PATH, then `C:\Program Files\Suricata` |
 | `rules` | `""` | The folder with `suricata.rules`. Empty: YEMU's own, filled by `yemu update suricata` |
 | `timeout` | `300` | Seconds per pass |
 | `memory_mb` | `3072` | Memory limit |

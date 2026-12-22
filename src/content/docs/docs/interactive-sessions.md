@@ -1,7 +1,7 @@
 ---
 title: Interactive sessions and automated interactivity
 description: Use the VM yourself while YEMU records, or let YEMU open attachments, links and dialogs.
-matches: "0.9.62"
+matches: "0.9.74"
 ---
 
 ## Interactive sessions
@@ -12,7 +12,7 @@ Tick **Interactive session** on the Analyze page to use the VM yourself while YE
 - Click into the screen to use the VM: the mouse and keyboard go to the guest until you click elsewhere (Tab too). **Ctrl+Alt+Del** sends that to the guest, for the Windows sign-in screen. While the screen is open, the sample and options column and the stage list make room for it.
 - The screen is YEMU's own small VNC client (`yemu/core/rfb.py`, `yemu/gui/vm_screen.py`): QEMU's VNC server is on a unix socket only you can reach on Linux. On Windows it's on `127.0.0.1` with mutual TLS: certificates made for each start of the VM, without which nothing can connect (so outside VNC viewers can't either). libvirt VMs created with YEMU 0.9.58 or newer have a VNC display that doesn't listen anywhere; libvirt hands YEMU the connection. Older ones with only SPICE open in `virt-viewer` as before. There's no clipboard sharing or file transfer.
 - Don't type real credentials or open real accounts in the VM: the sample can read what you type and see the screen.
-- The session lasts as long as **Run for**. **Add time** gives two more minutes and **Stop and report** ends it early. `[analysis].timeout` stays the ceiling, less four minutes kept for collecting and scoring.
+- The session lasts until you end it, with no time limit: **Close and report** (orange) collects what was recorded and scores it, and **Stop and kill** (red) powers the VM off and keeps no report. The clock beside them shows how long it has run. **Run for** and `[analysis].timeout` don't apply.
 - YEMU doesn't move the mouse while you have the VM.
 - What counts on **Linux**:
   - The tracer follows every process started during the session, your shell included; the guest agent's own commands aren't followed.
