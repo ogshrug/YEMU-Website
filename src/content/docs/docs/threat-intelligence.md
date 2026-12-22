@@ -1,7 +1,7 @@
 ---
 title: Threat intelligence
 description: Match analyses against abuse.ch lists on your own computer, and optional online hash lookups.
-matches: "0.9.75"
+matches: "0.9.76"
 ---
 
 YEMU downloads lists of known-bad addresses and files from [abuse.ch](https://abuse.ch) and checks every analysis against them. The checking happens on your computer, so nothing about your sample is sent anywhere.

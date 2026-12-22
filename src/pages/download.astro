@@ -5,8 +5,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { megabytes, release, RELEASES_URL, REPO_URL } from '../lib/yemu';
 
 const packages = [
-  ['windowsInstaller', 'Windows installer', 'The easiest way. It adds shortcuts and doesn’t need admin.'],
-  ['windowsZip', 'Windows portable', 'Nothing to install. Unzip it and run yemu-gui.exe.'],
+  ['windowsInstaller', 'Windows installer', 'Pick this one if you’re not sure. It adds shortcuts and doesn’t need admin.'],
+  ['windowsZip', 'Windows portable', 'No installer. Unzip it and run yemu-gui.exe.'],
   ['linuxBundle', 'Linux bundle', 'Unpack it and run ./install.sh. Add --system (with sudo) to install it for everyone.'],
   ['wheel', 'Python wheel', 'For pip, with Python 3.10 or newer.'],
 ] as const;
@@ -31,7 +31,7 @@ const signature = release?.assets.signature;
             </p>
           ) : (
             <p class="lead">
-              The current version and its files are on <a href={RELEASES_URL}>GitHub Releases</a>.
+              You’ll find the current version on <a href={RELEASES_URL}>GitHub Releases</a>.
             </p>
           )
         }
@@ -67,14 +67,14 @@ const signature = release?.assets.signature;
       <div class="block">
         <h2>Set it up</h2>
         <InstallTabs />
-        <p>Using WSL2, or building from source? See the <a href="/docs/install/">install guide</a>.</p>
+        <p>The <a href="/docs/install/">install guide</a> also covers WSL2 and building from source.</p>
       </div>
       <div class="block">
         <h2>What you need</h2>
         <ul>
           <li>A CPU with virtualization (VT-x or AMD-V) turned on in the BIOS.</li>
           <li>Windows 10 or 11, Ubuntu 22.04 or newer, or Debian 12 or newer. WSL2 works too.</li>
-          <li>QEMU, which you install yourself. On Linux, libvirt works too.</li>
+          <li>QEMU, which doesn’t come with YEMU. On Linux you can use libvirt.</li>
         </ul>
       </div>
       <div class="block">
@@ -87,11 +87,11 @@ const signature = release?.assets.signature;
           When YEMU updates itself, it checks both.
         </p>
         <p>
-          The Windows files aren’t code-signed yet, so SmartScreen may warn the first time you run them. The
-          <a href={`${REPO_URL}/blob/main/docs/code-signing.md`}>code signing notes</a> say where that stands.
+          The Windows files aren’t code-signed yet, so SmartScreen may warn you the first time. The
+          <a href={`${REPO_URL}/blob/main/docs/code-signing.md`}>code signing notes</a> say why.
         </p>
       </div>
-      <p><a href={RELEASES_URL}>Older releases</a> are on GitHub. Only the latest release gets security fixes.</p>
+      <p><a href={RELEASES_URL}>Older releases</a> are on GitHub, but only the latest one gets security fixes.</p>
     </div>
   </section>
 </SiteLayout>
