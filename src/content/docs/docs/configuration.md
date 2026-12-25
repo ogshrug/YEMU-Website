@@ -1,7 +1,7 @@
 ---
 title: Configuration
 description: Every section and key of YEMU's config.toml, with its default.
-matches: "0.9.76"
+matches: "0.9.77"
 tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 ---
 
@@ -100,7 +100,7 @@ The exits for [a run with the real internet](/docs/real-internet/). Setting them
 | `parser_memory_mb` | `2048` | Memory limit of the parser process |
 | `disk_diff` | `true` | Compares the guest's files before and after the run. See [Disk changes](/docs/what-a-run-records/#disk-changes) |
 | `capa` | `true` | Runs capa on PE and ELF samples. See [Capabilities](/docs/what-a-run-records/#capabilities-capa) |
-| `capa_timeout` | `600` | Seconds capa may take |
+| `capa_timeout` | `300` | Seconds capa may take |
 | `capa_memory_mb` | `4096` | Memory limit for capa |
 | `tracer` | `"auto"` | Linux guests: `auto`, `ebpf` or `strace`. See [Syscall tracing](/docs/what-a-run-records/#syscall-tracing-ebpf) |
 | `run_as_root` | `false` | Runs samples as root in the guest instead of the unprivileged `analyst` |
