@@ -1,7 +1,7 @@
 ---
 title: Real internet for one run
 description: Give one sample the real internet through your own Tor, proxy or VPN, and what stops it from reaching anything else.
-matches: "0.9.76"
+matches: "0.9.77"
 ---
 
 Some malware does nothing until it can talk to its real servers. For those, you can give a single run the real internet through your own Tor, proxy or VPN:

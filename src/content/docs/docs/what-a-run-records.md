@@ -1,7 +1,7 @@
 ---
 title: What a run records
 description: Tracing, disk changes, capabilities, memory, network signatures, Sigma, configurations, screenshots and HTTPS.
-matches: "0.9.76"
+matches: "0.9.77"
 ---
 
 Here's where the evidence in a report comes from, and which setting turns each part off. [Scoring](/docs/scoring/) says how much each finding counts.
@@ -52,7 +52,7 @@ For Windows and Linux programs, YEMU runs Mandiant's [capa](https://github.com/m
 
 This isn't scored. It says what the code *can* do, and ordinary programs can do many of the same things.
 
-capa needs its [rules](https://github.com/mandiant/capa-rules), which YEMU downloads the first time or when you run `yemu sync-rules`. `yemu doctor` shows whether they're ready. Big programs take minutes, so capa stops after `[analysis].capa_timeout` (600 seconds), and files over 64 MB are skipped. Turn it off with `[analysis].capa = false`.
+capa needs its [rules](https://github.com/mandiant/capa-rules), which YEMU downloads the first time or when you run `yemu sync-rules`. `yemu doctor` shows whether they're ready. Big programs take minutes, so capa stops after `[analysis].capa_timeout` (300 seconds), and files over 64 MB are skipped. If it was stopped, the **Capabilities** tab says so. Turn it off with `[analysis].capa = false`.
 
 ## Memory forensics (Volatility)
 
