@@ -1,7 +1,7 @@
 ---
 title: Prepare an analysis VM
 description: Build an isolated Linux or Windows 11 analysis VM with a clean-baseline snapshot.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 Samples run in a VM that YEMU puts back to a clean snapshot before each run. YEMU can build that VM for you. If you make your own, it needs **qemu-guest-agent** running and a snapshot called **`clean-baseline`**.
@@ -27,6 +27,8 @@ You can pick from these. Windows has [its own page](/docs/windows-guests/).
 | `windows` | Windows 11 Enterprise 26H2 (90-day evaluation) | Windows | `.exe`, `.dll`, `.msi`, Office files, scripts, shortcuts, emails |
 
 They all come with an XFCE desktop that signs in as `analyst`, so programs with windows can open them. `--no-desktop` leaves it out, and the VM builds and boots faster.
+
+Memory, CPUs and disk start at the recommended size: 3 GB, 2 CPUs and 20 GB for Linux, and 6 GB, 4 CPUs and 128 GB for Windows. In the app, pick another size from the list, or **Custom** to type your own. The disk only takes up the space the VM really uses.
 
 In the app, **Create VM** does the same as `yemu vm create`:
 

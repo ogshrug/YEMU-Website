@@ -1,7 +1,7 @@
 ---
 title: What a run records
 description: Tracing, disk changes, capabilities, memory, network signatures, Sigma, configurations, screenshots and HTTPS.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 Here's where the evidence in a report comes from, and which setting turns each part off. [Scoring](/docs/scoring/) says how much each finding counts.

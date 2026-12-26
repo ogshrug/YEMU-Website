@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 description: Common errors and their fixes.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 | Symptom | Fix |

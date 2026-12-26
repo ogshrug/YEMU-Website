@@ -1,7 +1,7 @@
 ---
 title: Configuration
 description: Every section and key of YEMU's config.toml, with its default.
-matches: "0.9.77"
+matches: "0.9.78"
 tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 ---
 
@@ -92,7 +92,7 @@ The exits for [a run with the real internet](/docs/real-internet/). Setting them
 | `screenshot_interval` | `5` | Seconds between [screenshots](/docs/what-a-run-records/#screenshots). `0` turns them off |
 | `max_screenshots` | `30` | Screenshots per analysis, plus one when the sample exits |
 | `parallel` | `1` | Analyses of one VM at a time, 1 to 16. See [Parallel analyses](/docs/command-line/#parallel-analyses) |
-| `max_sample_mb` | `0` | Larger samples are refused. `0`: no limit, but the VM's free space is still checked |
+| `max_sample_mb` | `1024` | Larger samples are refused. `0`: no limit, but the VM's free space is still checked. **Freesize** or `--freesize` skips it |
 | `max_events` | `20000` | Behaviour events stored per analysis |
 | `max_pcap_mb` | `200` | Larger captures aren't copied back to the host |
 | `isolate_parsers` | `true` | The sample, guest logs and captures are parsed in a separate locked-down process. Turn it off for debugging only. See the [threat model](/security/#threat-model) |
@@ -148,12 +148,14 @@ Points per finding, and the verdict thresholds. [Scoring](/docs/scoring/) explai
 | `threat_intel_network` | `60` | Contacted an address on an abuse.ch list |
 | `threat_intel_sample` | `70` | The sample's hash is on an abuse.ch list |
 | `threat_intel_signed` | `15` | The same, when the sample is validly signed |
+| `forged_signature` | `35` | A Windows file whose signature was made for another file |
 | `static_signal` | `15` | Each static signal in the file, two at most |
 | `malware_config` | `70` | A known family's configuration was decoded |
 | `memory_injection` | `35` | Code in memory that no file backs |
 | `memory_rootkit` | `60` | A hidden process or a hooked system call |
 | `sigma_match` | `30` | A Sigma rule rated high or critical matched, once |
 | `suricata_alert` | `15` | A Suricata alert of severity 1, once |
+| `signed_ordinary_max` | `25` | Validly signed Windows files: the most that network, autostart and suspicious behaviour add together |
 | `suspicious_threshold` | `30` | Lowest score for `suspicious` |
 | `malicious_threshold` | `70` | Lowest score for `malicious` |
 
