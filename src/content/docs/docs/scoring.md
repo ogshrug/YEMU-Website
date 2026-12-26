@@ -1,7 +1,7 @@
 ---
 title: Scoring
 description: Every finding YEMU scores, its points, the verdict thresholds and how the weights are calibrated.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 Every analysis gets a score from 0 to 100 and one of three verdicts:
@@ -24,12 +24,14 @@ Only the sample and what it started are scored. The guest's own background traff
 | It connected to a public IP address | +15 |
 | It did something suspicious: read sensitive files (`/etc/shadow`, SSH keys, browser logins), used a downloader, interpreter or system tool (`curl`, `wget`, `nc`, `python`, `bitsadmin`, `rundll32` and others, once per tool), opened a shell, or deleted files it didn't make | +5 each, max +20 |
 | It set itself to start again: cron, systemd, init scripts, shell profiles, `ld.so.preload`, `authorized_keys`, Run keys, the Startup folder, scheduled tasks or services | +20 |
-| It did two things that normal programs rarely combine: downloaded a file and ran it, dropped a hidden file and ran it, downloaded or hid a file and set up autostart, piped a download into a shell, or collected data in a hidden file and uploaded it. Deleting itself, wiping the shell history and running a script straight from a URL (`regsvr32 /i:http`, `mshta http`), running an AutoIt script it brought along, and looking for a server on both Telegram and Steam count here too | +45 each |
-| It did something that's enough on its own: opened a reverse shell, read credentials or browser data and then connected out, planted an SSH key, deleted many of the user's files, replaced files with encrypted copies, or ran under a kernel thread's name (`[kworker/0:2]`) | +60 each |
+| It copied itself somewhere under another name (unless it's validly signed), ran a program straight from memory, tried four or more autostart places it has no rights to, or went to Dropbox, Pastebin or a similar site for a file somebody shared there | +45 each, or +60 for a program from memory that poses as a system one |
+| It did two things that normal programs rarely combine: downloaded a file and ran it, dropped a hidden file and ran it, downloaded or hid a file and set up autostart, piped a download into a shell, or collected data in a hidden file and uploaded it. Deleting itself, wiping the shell history and running a script straight from a URL (`regsvr32 /i:http`, `mshta http`), running an AutoIt script it brought along, starting copies of itself over and over, looking for a server on both Telegram and Steam, going through a list of six or more servers, asking several services for its own public address, logging in to an IRC server as bots do, and quitting within seconds after looking for a sandbox count here too | +45 each |
+| It did something that's enough on its own: opened a reverse shell, read credentials or browser data and then connected out, planted an SSH key, deleted many of the user's files, replaced files with encrypted copies, or ran under the name of a kernel thread or system program (`[kworker/0:2]`, `/usr/sbin/sshd`) | +60 each |
 | It contacted an address on an abuse.ch list ([Threat intelligence](/docs/threat-intelligence/)) | +60 |
 | Its SHA-256 is on an abuse.ch list | +70 |
-| Its SHA-256 is on a list, but the file is validly signed (checked on Windows guests). Criminals sometimes ship real tools like PuTTY next to their malware, so this alone doesn't make it malware | +15 instead |
+| Its SHA-256 is on a list, but the file is validly signed (checked on Windows guests). Criminals sometimes ship real tools like PuTTY next to their malware, so this alone doesn't make it malware. A listed file it installs isn't counted at all if the same publisher signed that too | +15 instead |
 | The file itself looks odd: an ELF without section headers or packed with UPX, a PE that starts outside its sections, or imports for running code in another process | +15 each, max +30 |
+| It carries a signature that was made for another file: copied from it, or the file was changed after signing | +35 |
 | It has injected or unpacked code in memory ([Memory forensics](/docs/what-a-run-records/#memory-forensics-volatility)). On Windows only a whole PE file counts, because .NET and others keep such memory too | +35 |
 | Memory forensics found a hidden process or a hooked system call, which means a rootkit | +60 |
 | The settings of a known malware family were decoded from the sample, a dropped file or a memory dump ([Malware configurations](/docs/what-a-run-records/#malware-configurations)) | +70 |
@@ -38,9 +40,11 @@ Only the sample and what it started are scored. The guest's own background traff
 
 Addresses written in the file are looked up too, so a known C2 server counts even if the sample never got to contact it.
 
+If a Windows file has a valid publisher signature, going online, setting up autostart and other small signs add at most 25 points together, and downloading a file to run or autostart it, or contacting many servers, adds nothing. Real installers and updaters do all of that. A YARA match in a program the same publisher signed counts as a rule rated 50 at most. Everything else counts in full, because malware is sometimes signed too.
+
 ## What is never scored
 
-Installing a package with `apt` or `dpkg` does a lot by itself, so that isn't scored. Neither is `sudo` checking a password, the guest's own DNS, or the sample deleting files it made.
+Installing a package with `apt` or `dpkg` does a lot by itself, so that isn't scored. Neither is `sudo` checking a password, the guest's own DNS, a browser using its own profile, an installer clearing old packages from Windows' package cache, or the sample deleting files it made.
 
 ## Weights and thresholds
 

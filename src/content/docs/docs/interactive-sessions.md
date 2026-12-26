@@ -1,7 +1,7 @@
 ---
 title: Interactive sessions and automated interactivity
 description: Use the VM yourself while YEMU records, or let YEMU open attachments, links and dialogs.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 ## Interactive sessions
@@ -54,7 +54,7 @@ On Windows, YEMU also clicks through dialogs. It presses buttons like **Next**, 
 
 A few Windows settings change for the run, and go back when the snapshot is reverted:
 
-- Administrator prompts are approved without asking, since YEMU can't click them.
+- Administrator prompts are approved without asking, since YEMU can't click them. A sample that needs administrator rights to start gets them, also with interactivity off.
 - Office runs macros, also in files from the internet.
 - SmartScreen is off. It can't reach its service from the isolated network and would hold up each program for over a minute. The **Open File - Security Warning** still appears and gets clicked.
 

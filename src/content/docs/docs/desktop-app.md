@@ -1,7 +1,7 @@
 ---
 title: Desktop app
 description: The pages of the YEMU desktop app, its shortcuts and its themes.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 ```bash
@@ -15,6 +15,8 @@ The app looks and works the same on Windows and Linux.
 ## Analyze
 
 Drag a file onto the drop zone, or click it to browse. If it's a zip or 7z, you pick the file inside to run ([Archives](/docs/archives/)). You can also paste a link and press **Fetch** ([Analyze a URL](/docs/urls/)).
+
+Samples can be up to 1 GB. For a bigger one, press **Freesize** and then pick the file: the limit is skipped until you press it again. To change the limit itself, use **Largest sample** in Settings. On the command line it's `yemu analyze --freesize`.
 
 Then choose the VM and how long the sample may run. Turn on PCAP if you want the network traffic saved, or an [interactive session](/docs/interactive-sessions/) if you want to use the VM yourself.
 

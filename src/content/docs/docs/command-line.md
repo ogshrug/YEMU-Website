@@ -1,7 +1,7 @@
 ---
 title: Command line
 description: The yemu command for analyses, reports, VMs, updates and maintenance, with its exit codes.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 Everything except [interactive sessions](/docs/interactive-sessions/) works from a terminal, on Linux and Windows. `yemu <command> --help` lists every option.
@@ -19,6 +19,7 @@ yemu analyze dropper.exe --reboot               # Windows: restart once and watc
 yemu analyze sample.exe --defender on --defender-scan on           # Windows: with Microsoft Defender active
 yemu analyze sample.exe --internet tor          # the real internet for this run, through your Tor (or proxy, vpn)
 yemu analyze sample.zip --member payload.exe    # one file from a zip or 7z
+yemu analyze big-installer.exe --freesize       # skip the 1 GB sample limit
 yemu analyze https://example.com/invoice        # fetch a URL and run what it delivers
 ```
 

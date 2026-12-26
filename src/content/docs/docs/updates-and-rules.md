@@ -1,7 +1,7 @@
 ---
 title: Updates and rules
 description: Keep YEMU and its YARA rules up to date.
-matches: "0.9.77"
+matches: "0.9.78"
 ---
 
 ## YARA rules
